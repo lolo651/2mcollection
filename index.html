@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2M COLLECTION | أزياء نسائية أونلاين في مصر</title>
+<meta name="description" content="تسوقي فساتين وبلوزات ولانجيري وإكسسوارات من 2M COLLECTION. شحن لجميع محافظات مصر والدفع عند الاستلام، واستبدال واسترجاع وفقًا للقانون.">
+<meta property="og:title" content="2M COLLECTION">
+<meta property="og:description" content="أزياء نسائية مع شحن لكل المحافظات والدفع عند الاستلام.">
+<meta property="og:locale" content="ar_EG">
+<meta name="theme-color" content="#6e1a37">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236e1a37'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia' font-size='28' font-weight='700' fill='%23b8893b'%3E2M%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=El+Messiri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine: #6e1a37;
+  --wine-2: #8c2547;
+  --blush: #f8eaed;
+  --blush-2: #f1d6dc;
+  --gold: #b8893b;
+  --ink: #23161b;
+  --muted: #6f5c63;
+  --line: #ead9de;
+  --bg: #fffdfb;
+  --ok: #1f7a4d;
+  --warn: #9a5b00;
+  --err: #b3261e;
+  --r: 14px;
+  --head: 'El Messiri', 'Cairo', system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 90px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.7 'Cairo', system-ui, sans-serif;
+  overflow-x: clip;
+}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--head); line-height: 1.2; margin: 0 0 0.5em; }
+h1 { font-size: clamp(28px, 4vw, 44px); }
+h2 { font-size: clamp(22px, 3vw, 30px); }
+h3 { font-size: 18px; }
+p { margin: 0 0 1em; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.center { text-align: center; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack > * + * { margin-top: 12px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.section { padding-block: 48px; }
+
+/* أزرار وحقول */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 10px 22px; border-radius: 999px; border: 1.5px solid var(--wine);
+  background: var(--wine); color: #fff; font: 700 16px/1 'Cairo', sans-serif;
+  cursor: pointer; text-decoration: none; transition: background .15s;
+}
+.btn:hover { background: var(--wine-2); }
+.btn.ghost { background: transparent; color: var(--wine); }
+.btn.ghost:hover { background: var(--blush); }
+.btn.gold { background: var(--gold); border-color: var(--gold); }
+.btn.wa { background: #1f8f4e; border-color: #1f8f4e; }
+.btn.sm { min-height: 36px; padding: 6px 14px; font-size: 14px; }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+input, select, textarea {
+  width: 100%; font: 16px 'Cairo', sans-serif; color: var(--ink);
+  padding: 10px 12px; min-height: 46px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+}
+textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+input[type=checkbox], input[type=radio] { width: 20px; min-height: 20px; height: 20px; accent-color: var(--wine); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.field { margin-bottom: 14px; }
+.err { color: var(--err); font-size: 14px; margin-top: 4px; }
+.note { padding: 12px 14px; border-radius: 10px; background: var(--blush); border-inline-start: 4px solid var(--wine); }
+.note.ok { background: #e8f5ee; border-color: var(--ok); }
+.note.warn { background: #fff4e0; border-color: var(--warn); }
+.note.err { background: #fdecea; border-color: var(--err); color: var(--ink); font-size: 15px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--blush); color: var(--wine); }
+.badge.sale { background: var(--wine); color: #fff; }
+.badge.ok { background: #e8f5ee; color: var(--ok); }
+.badge.warn { background: #fff4e0; color: var(--warn); }
+.badge.gray { background: #eee; color: #555; }
+
+/* الهيدر */
+.announce { background: var(--wine); color: #fff; font-size: 14px; text-align: center; padding: 7px 12px; }
+.header { position: sticky; top: 0; z-index: 30; background: rgba(255,253,251,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.header .wrap { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+.logo { font-family: var(--head); font-weight: 700; font-size: 24px; letter-spacing: .5px; text-decoration: none; color: var(--wine); white-space: nowrap; }
+.logo b { color: var(--gold); }
+.nav { display: flex; gap: 16px; flex: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.nav a { text-decoration: none; font-weight: 600; flex: none; white-space: nowrap; font-size: 15px; padding-block: 8px; }
+.nav a:hover { color: var(--wine); }
+.cartlink { position: relative; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.cartlink .n { background: var(--wine); color: #fff; border-radius: 999px; min-width: 22px; height: 22px; font-size: 13px; display: inline-grid; place-items: center; padding-inline: 6px; }
+@media (max-width: 760px) {
+  .header .wrap { flex-wrap: wrap; padding-block: 8px; min-height: 0; }
+  .nav { order: 3; flex-basis: 100%; gap: 14px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; font-size: 15px; }
+  .nav a { white-space: nowrap; }
+  .logo { flex: 1; }
+  .hsearch { display: none !important; }
+}
+
+/* الرئيسية */
+.hero { background: var(--blush); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px; }
+.hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; color: var(--wine); }
+.hero p { font-size: 18px; color: var(--muted); max-width: 46ch; }
+.hero-art svg { width: 100%; height: 100%; display: block; }
+.hero-art { aspect-ratio: 4/5; border-radius: 24px; overflow: hidden; background: var(--wine); position: relative; }
+@media (max-width: 760px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 28px; } .hero-art { aspect-ratio: 4/3; order: -1; } }
+@media (max-width: 1100px) and (min-width: 761px) { .hsearch input { width: 130px !important; } }
+.trust { background: #fff; border-block: 1px solid var(--line); }
+.trust .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-block: 18px; }
+.trust div { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.trust strong { display: block; color: var(--wine); }
+.trust svg { flex: none; color: var(--gold); }
+@media (max-width: 760px) { .trust .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.cats a { text-decoration: none; background: var(--blush); border-radius: var(--r); padding: 22px 12px; text-align: center; font-weight: 700; font-family: var(--head); font-size: 18px; color: var(--wine); }
+.cats a:hover { background: var(--blush-2); }
+@media (max-width: 760px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sechead { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 18px; }
+.sechead h2 { margin: 0; }
+
+/* بطاقات المنتجات */
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 220px), 1fr)); gap: 18px 14px; }
+.pcard { text-decoration: none; display: block; }
+.pcard .img { aspect-ratio: 4/5; border-radius: var(--r); overflow: hidden; position: relative; background: var(--blush); }
+.pcard .img img, .pcard .img svg { width: 100%; height: 100%; object-fit: cover; }
+.pcard .img .badge { position: absolute; top: 10px; inset-inline-start: 10px; }
+.pcard h3 { font-family: 'Cairo', sans-serif; font-weight: 600; font-size: 16px; margin: 10px 0 2px; }
+.price { font-weight: 800; color: var(--wine); }
+.price s { color: var(--muted); font-weight: 400; font-size: 14px; margin-inline-start: 6px; }
+
+/* الكتالوج */
+.shop { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; }
+.filters { position: sticky; top: 90px; align-self: start; }
+.filters h3 { margin-top: 12px; }
+.filters a.on { color: var(--wine); font-weight: 800; }
+.filters ul { list-style: none; padding: 0; margin: 0 0 12px; }
+.filters li a { text-decoration: none; display: block; padding: 6px 0; }
+@media (max-width: 860px) { .shop { grid-template-columns: 1fr; } .filters { position: static; } }
+.pager { display: flex; gap: 8px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+.pager a, .pager span { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; }
+.pager span { background: var(--wine); color: #fff; border-color: var(--wine); }
+
+/* صفحة المنتج */
+.pdp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding-block: 28px; }
+.gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 20px; gap: 0; }
+.gallery > * { flex: 0 0 100%; scroll-snap-align: start; aspect-ratio: 4/5; background: var(--blush); }
+.gallery img, .gallery svg { width: 100%; height: 100%; object-fit: cover; }
+.opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.opt { min-width: 48px; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font: 600 15px 'Cairo', sans-serif; }
+.opt[aria-pressed=true] { border-color: var(--wine); background: var(--blush); color: var(--wine); }
+.opt:disabled { text-decoration: line-through; opacity: .45; cursor: not-allowed; }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+.qty button { width: 44px; height: 44px; border: 0; background: #fff; font-size: 20px; cursor: pointer; }
+.qty span { min-width: 36px; text-align: center; font-weight: 700; }
+.sticky-buy { display: none; }
+@media (max-width: 760px) {
+  .pdp { grid-template-columns: 1fr; gap: 18px; padding-top: 12px; }
+  .sticky-buy { display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); gap: 10px; align-items: center; }
+  .sticky-buy .btn { flex: 1; }
+  .has-sticky { padding-bottom: 80px; }
+}
+
+/* السلة والدفع */
+.checkout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 28px; }
+@media (max-width: 860px) { .checkout { grid-template-columns: 1fr; } }
+.summary { position: sticky; top: 90px; }
+.sumrow { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.sumrow.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; font-weight: 800; font-size: 19px; color: var(--wine); }
+.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.line .thumb { width: 76px; aspect-ratio: 4/5; border-radius: 10px; overflow: hidden; background: var(--blush); }
+.line .thumb img, .line .thumb svg { width: 100%; height: 100%; object-fit: cover; }
+.linkbtn { background: none; border: 0; color: var(--err); cursor: pointer; font: 600 14px 'Cairo', sans-serif; padding: 6px 0; min-height: 36px; }
+.empty { text-align: center; padding: 56px 16px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+.steps li { list-style: none; flex: 1 1 110px; padding: 10px; border-radius: 10px; background: #f3eef0; color: var(--muted); font-size: 14px; text-align: center; }
+.steps li.done { background: var(--wine); color: #fff; }
+.steps { padding: 0; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: 8px 0 8px; border-inline-start: 2px solid var(--line); padding-inline-start: 14px; position: relative; }
+.timeline li::before { content: ''; position: absolute; inset-inline-start: -6px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--wine); }
+
+/* السياسات */
+.policy { max-width: 820px; padding-block: 32px; }
+.policy h2 { margin-top: 1.4em; color: var(--wine); font-size: 22px; }
+.policy ul { padding-inline-start: 22px; }
+.policy li { margin-bottom: 6px; }
+.toc { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 20px; }
+.toc a { text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--blush); font-size: 14px; font-weight: 600; color: var(--wine); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 8px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--blush); font-size: 14px; }
+.scroll { overflow-x: auto; }
+details.faq { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 10px; }
+details.faq summary { cursor: pointer; padding: 14px 16px; font-weight: 700; list-style-position: inside; min-height: 44px; }
+details.faq div { padding: 0 16px 14px; color: var(--muted); }
+
+/* الفوتر */
+.footer { background: var(--ink); color: #eadde1; margin-top: 56px; }
+.footer .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-block: 40px; }
+.footer h3 { color: #fff; font-size: 17px; }
+.footer a { text-decoration: none; display: block; padding: 4px 0; color: #eadde1; }
+.footer a:hover { color: #fff; }
+.footer .logo { color: #fff; }
+.copy { border-top: 1px solid #3b2a30; text-align: center; padding: 14px; font-size: 14px; color: #b9a8ae; }
+@media (max-width: 760px) { .footer .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wa-float { position: fixed; bottom: 18px; inset-inline-end: 18px; z-index: 35; width: 56px; height: 56px; border-radius: 50%; background: #1f8f4e; color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+@media (max-width: 760px) { body:has(.has-sticky) .wa-float { bottom: 86px; } }
+
+/* لوحة الإدارة */
+.admin { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.admin aside { background: var(--ink); color: #fff; padding: 18px 12px; }
+.admin aside a { display: block; color: #eadde1; text-decoration: none; padding: 10px 12px; border-radius: 10px; font-weight: 600; }
+.admin aside a:hover { background: #3b2a30; color: #fff; }
+.admin main { padding: 24px; background: #faf6f7; }
+.admin .card + .card { margin-top: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpis .card b { display: block; font-size: 28px; color: var(--wine); font-family: var(--head); }
+.admin table input, .admin table select { min-height: 38px; padding: 6px 8px; font-size: 15px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tabs a { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-size: 14px; }
+.tabs a.on { background: var(--wine); color: #fff; border-color: var(--wine); }
+@media (max-width: 860px) {
+  .admin { grid-template-columns: 1fr; }
+  .admin aside { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+  .admin aside a { white-space: nowrap; padding: 8px 10px; }
+  .admin aside .logo { display: none; }
+  .admin main { padding: 14px; }
+}
+@media (max-width: 600px) {
+  table { font-size: 14px; }
+  .stack-t thead { display: none; }
+  .stack-t tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .stack-t td { border: 0; padding: 3px 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.nav a.on{color:var(--wine)}
+</style>
+<!-- بيانات المتجر: تُعدَّل من لوحة الإدارة (#admin) -->
+<script id="store-data" type="application/json">{"store": {"name": "2M COLLECTION", "email": "", "hours": "", "phone": "01005777999", "address": "", "whatsapp": "201005777999"}, "returns": {"defect_days": 30, "refund_days": 7, "return_days": 14}, "freeShip": {"enabled": false, "threshold": 1500, "label": "شحن مجاني للطلبات من 1500 جنيه"}, "pages": {"shipping": {"body": "نحرص في 2M COLLECTION على أن يصلك طلبك بأمان وفي أسرع وقت، وبتكلفة واضحة قبل تأكيد الشراء.\n\n## مناطق التوصيل\n- نوفّر خدمة التوصيل داخل القاهرة والجيزة.\n- نشحن إلى جميع محافظات جمهورية مصر العربية.\n- تظهر تكلفة الشحن حسب المحافظة قبل تأكيد الطلب، وتجدين جدول الأسعار والمدد أسفل هذه الصفحة.\n\n## مدة التوصيل\n- يتم تجهيز الطلب بعد تأكيده ومراجعته من فريق المتجر.\n- تختلف مدة التوصيل حسب المحافظة ومكان التوصيل، والمدد الموضحة في الجدول أيام عمل تقريبية.\n- نبلغك بالمدة المتوقعة لوصول طلبك عند تأكيد الأوردر.\n\n## متابعة الطلب\n- يمكنك متابعة حالة طلبك من صفحة «تتبع الطلب» برقم الطلب ورقم الهاتف.\n- نرسل تأكيد الطلب عبر الهاتف أو الواتساب.\n- نبلغك فورًا بأي تأخير أو تغيير في موعد التوصيل.\n- للاستفسار عن حالة الطلب: {phone} (اتصال وواتساب).\n\n## رسوم الشحن\n- تظهر رسوم الشحن بوضوح في السلة وصفحة إتمام الطلب قبل تأكيد الشراء، ولا تُضاف أي رسوم أخرى بعد التأكيد.\n- قد نقدم عروض شحن مجاني في المناسبات والعروض الخاصة، وفقًا لشروط العرض المعلن.\n\n## استلام الطلب\n- يُرجى التأكد من صحة رقم الهاتف والعنوان قبل تأكيد الطلب.\n- يُفضل مراجعة المنتجات عند الاستلام، والتواصل معنا فورًا على {phone} في حالة وجود أي مشكلة.\n- مراجعة المنتج عند الاستلام لا تُسقط حقك في الاستبدال أو الاسترجاع خلال المدد المنصوص عليها في سياسة الاستبدال والاسترجاع.", "title": "سياسة الشحن والتوصيل"}, "returns": {"body": "نلتزم في 2M COLLECTION بحقوقك كمستهلكة وفقًا لقانون حماية المستهلك المصري رقم 181 لسنة 2018 ولائحته التنفيذية، ولا ينتقص أي بند في هذه السياسة من هذه الحقوق.\n\n## شروط الاستبدال والاسترجاع\n- يمكنك طلب الاستبدال أو الاسترجاع خلال {return_days} يومًا من تاريخ استلام الطلب.\n- يجب أن يكون المنتج بحالته الأصلية، غير مستخدم، وبالتغليف والملحقات الأصلية.\n- يُرجى تقديم رقم الطلب أو إثبات الشراء.\n- لا تُقبل المنتجات التي تلفت نتيجة سوء الاستخدام.\n\n## المنتجات المعيبة أو غير المطابقة أو الطلبات الخاطئة\n- إذا وصلك منتج به عيب تصنيع، أو غير مطابق للمواصفات المعلنة، أو مختلف عمّا طلبتِ، يحق لك استبداله أو استرجاعه خلال {defect_days} يومًا من تاريخ الاستلام.\n- نتواصل معك لتحديد طريقة الاستبدال أو الاسترجاع المناسبة لك.\n- يتحمل المتجر تكاليف الشحن الناتجة عن الخطأ أو العيب المنسوب إليه.\n\n## منتجات لا تقبل الاستبدال أو الاسترجاع\n- اللانجيري والملابس الداخلية بعد فتح تغليفها، لأسباب تتعلق بالنظافة والصحة الشخصية، إلا في حالة وجود عيب تصنيع أو خطأ في الطلب.\n- المنتجات المستخدمة أو التي فقدت حالتها الأصلية بفعل الاستخدام، باستثناء حالات العيوب أو عدم المطابقة التي يكفلها القانون.\n\n## طريقة تقديم طلب الاستبدال أو الاسترجاع\n- من صفحة «طلب استبدال أو استرجاع» على الموقع باستخدام رقم الطلب ورقم الهاتف.\n- أو بالاتصال الهاتفي أو عبر واتساب على {phone}.\n- عند وجود مشكلة في المنتج، يُرجى إرسال رقم الطلب وصور واضحة للمنتج على واتساب.\n\n## استرداد المبلغ\n- يتم رد المبلغ بنفس وسيلة الدفع المستخدمة، أو بوسيلة أخرى تتفقين عليها معنا.\n- نرد المبلغ خلال مدة لا تتجاوز {refund_days} أيام من تاريخ إعادة المنتج إلينا، ونبلغك بالإجراءات والمدة المتوقعة.\n- لا يتم الانتقاص من أي حقوق قانونية للمستهلك بسبب هذه السياسة.", "title": "سياسة الاستبدال والاسترجاع"}, "privacy": {"body": "## البيانات التي نجمعها\n- الاسم ورقم الهاتف والعنوان، لاستخدامها في تنفيذ طلبك وتوصيله والتواصل معك بخصوصه.\n\n## كيف نستخدم بياناتك\n- لا نبيع بياناتك ولا نشاركها إلا مع شركة الشحن بالقدر اللازم لتوصيل الطلب.\n- لا نخزّن بيانات البطاقات البنكية على موقعنا.\n\n## التواصل\n- لأي استفسار عن بياناتك: {phone}.", "title": "سياسة الخصوصية"}, "about": {"body": "2M COLLECTION متجر أزياء نسائية أونلاين في مصر، نختار قطعنا بعناية لتناسب ذوقك ويومك.\n\n## وعدنا لك\n- أسعار واضحة ورسوم شحن معلنة قبل تأكيد الطلب.\n- شحن لجميع المحافظات والدفع عند الاستلام.\n- استبدال واسترجاع وفقًا لقانون حماية المستهلك.\n- خدمة عملاء على الهاتف والواتساب: {phone}.", "title": "من نحن"}}, "categories": [{"slug": "dresses", "name": "فساتين"}, {"slug": "tops", "name": "بلوزات وقمصان"}, {"slug": "bottoms", "name": "بناطيل وجيبات"}, {"slug": "lingerie", "name": "لانجيري وبيجامات"}, {"slug": "accessories", "name": "إكسسوارات وشنط"}], "zones": [{"g": "القاهرة", "region": "القاهرة الكبرى", "fee": 60, "min": 1, "max": 3, "active": true}, {"g": "الجيزة", "region": "القاهرة الكبرى", "fee": 60, "min": 1, "max": 3, "active": true}, {"g": "القليوبية", "region": "القاهرة الكبرى", "fee": 70, "min": 2, "max": 4, "active": true}, {"g": "الإسكندرية", "region": "الإسكندرية والساحل", "fee": 70, "min": 2, "max": 4, "active": true}, {"g": "البحيرة", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "الدقهلية", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "الشرقية", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "الغربية", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "المنوفية", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "كفر الشيخ", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "دمياط", "region": "الدلتا", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "بورسعيد", "region": "القناة", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "الإسماعيلية", "region": "القناة", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "السويس", "region": "القناة", "fee": 75, "min": 2, "max": 4, "active": true}, {"g": "الفيوم", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "بني سويف", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "المنيا", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "أسيوط", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "سوهاج", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "قنا", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "الأقصر", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "أسوان", "region": "الصعيد", "fee": 90, "min": 3, "max": 6, "active": true}, {"g": "البحر الأحمر", "region": "المحافظات الحدودية", "fee": 120, "min": 4, "max": 7, "active": true}, {"g": "مطروح", "region": "المحافظات الحدودية", "fee": 120, "min": 4, "max": 7, "active": true}, {"g": "الوادي الجديد", "region": "المحافظات الحدودية", "fee": 120, "min": 4, "max": 7, "active": true}, {"g": "شمال سيناء", "region": "المحافظات الحدودية", "fee": 120, "min": 4, "max": 7, "active": true}, {"g": "جنوب سيناء", "region": "المحافظات الحدودية", "fee": 120, "min": 4, "max": 7, "active": true}], "coupons": [{"code": "WELCOME10", "kind": "percent", "value": 10, "min": 500, "free": false, "active": true}, {"code": "FREESHIP", "kind": "fixed", "value": 0, "min": 1000, "free": true, "active": true}], "faqs": [{"q": "كيف يمكنني إتمام طلب الشراء؟", "a": "اختاري المنتج والمقاس واللون، ثم اضغطي «أضيفي للسلة». من السلة اضغطي «إتمام الطلب»، واكتبي اسمك ورقم هاتفك والمحافظة والعنوان، ثم أكدي الطلب. ستظهر لك رسوم الشحن والإجمالي قبل التأكيد، وسيصلك رقم الطلب فورًا ونتواصل معك لتأكيده."}, {"q": "هل يوجد شحن لجميع المحافظات؟", "a": "نعم، نوفّر التوصيل داخل القاهرة والجيزة ونشحن لجميع محافظات مصر. تكلفة الشحن تظهر حسب محافظتك قبل تأكيد الطلب، وتجدين الجدول الكامل في صفحة سياسة الشحن والتوصيل."}, {"q": "كم تستغرق مدة التوصيل؟", "a": "تختلف المدة حسب المحافظة: تظهر المدة التقريبية لمحافظتك في صفحة إتمام الطلب وفي جدول سياسة الشحن، ونبلغك بالمدة المتوقعة عند تأكيد الأوردر."}, {"q": "هل يمكن استبدال المنتجات؟", "a": "نعم، يمكنك طلب الاستبدال خلال {return_days} يومًا من تاريخ الاستلام بشرط أن يكون المنتج بحالته الأصلية وغير مستخدم وبالتغليف الأصلي. في حالة العيب أو الخطأ في الطلب تمتد المدة إلى {defect_days} يومًا ويتحمل المتجر تكاليف الشحن."}, {"q": "ما شروط استرجاع المنتجات؟", "a": "أن يتم الطلب خلال {return_days} يومًا من الاستلام (أو {defect_days} يومًا للمنتجات المعيبة أو غير المطابقة)، وأن يكون المنتج بحالته الأصلية بالتغليف والملحقات، مع رقم الطلب. اللانجيري والملابس الداخلية لا تُرد بعد فتح تغليفها إلا لعيب أو خطأ. يُرد المبلغ خلال مدة لا تتجاوز {refund_days} أيام من إعادة المنتج."}, {"q": "كيف يمكنني متابعة طلبي؟", "a": "من صفحة «تتبع الطلب» برقم الطلب ورقم الهاتف، وستجدين حالة الطلب والموعد المتوقع لوصوله. ويمكنك أيضًا التواصل معنا على {phone}."}, {"q": "كيف أتواصل مع خدمة العملاء؟", "a": "بالاتصال أو عبر واتساب على الرقم {phone}."}], "products": [{"slug": "linen-midi-dress", "name": "فستان ميدي كتان", "desc": "فستان ميدي من الكتان الخفيف بقصّة واسعة وحزام قماش، مناسب للخروجات اليومية والصيف.", "cat": "dresses", "price": 890, "cmp": 1150, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["بيج", "زيتي"], "stock": 24, "hygiene": false, "sold": 44}, {"slug": "satin-evening-dress", "name": "فستان سواريه ساتان", "desc": "فستان سهرة من الساتان اللامع بأكمام طويلة وقصّة منسدلة.", "cat": "dresses", "price": 1650, "cmp": null, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["نبيتي", "أسود"], "stock": 24, "hygiene": false, "sold": 18}, {"slug": "floral-maxi-dress", "name": "فستان ماكسي مشجر", "desc": "فستان طويل بطبعة ورود ناعمة وخامة شيفون مبطنة.", "cat": "dresses", "price": 1120, "cmp": 1350, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["وردي"], "stock": 12, "hygiene": false, "sold": 25}, {"slug": "oversized-shirt", "name": "قميص أوفر سايز", "desc": "قميص قطن بقصة واسعة، يُلبس مفتوحًا أو مقفولًا.", "cat": "tops", "price": 520, "cmp": null, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["أبيض", "سماوي"], "stock": 24, "hygiene": false, "sold": 57}, {"slug": "knit-blouse", "name": "بلوزة تريكو", "desc": "بلوزة تريكو ناعمة بأكمام طويلة ورقبة مستديرة.", "cat": "tops", "price": 460, "cmp": 580, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["كريمي", "بني"], "stock": 24, "hygiene": false, "sold": 31}, {"slug": "wide-leg-pants", "name": "بنطلون واسع", "desc": "بنطلون واسع بخصر عالٍ من قماش منسدل لا يتجعد بسهولة.", "cat": "bottoms", "price": 640, "cmp": null, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["أسود", "بيج"], "stock": 24, "hygiene": false, "sold": 39}, {"slug": "pleated-skirt", "name": "جيبة بليسيه", "desc": "جيبة بليسيه طويلة بخصر أستك مريح.", "cat": "bottoms", "price": 550, "cmp": 690, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["زيتي", "كحلي"], "stock": 24, "hygiene": false, "sold": 22}, {"slug": "satin-pajama-set", "name": "طقم بيجامة ساتان", "desc": "طقم بيجامة ساتان قطعتين: قميص بأزرار وبنطلون واسع.", "cat": "lingerie", "price": 780, "cmp": 950, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["وردي", "شامبين"], "stock": 24, "hygiene": true, "sold": 48}, {"slug": "lace-lingerie-set", "name": "طقم لانجيري دانتيل", "desc": "طقم لانجيري من الدانتيل الناعم، يصل في تغليف صحي مغلق.", "cat": "lingerie", "price": 590, "cmp": null, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["أسود", "نبيتي"], "stock": 24, "hygiene": true, "sold": 36}, {"slug": "cotton-robe", "name": "روب قطن", "desc": "روب قطن خفيف بحزام وجيبين.", "cat": "lingerie", "price": 490, "cmp": null, "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["أبيض"], "stock": 12, "hygiene": true, "sold": 12}, {"slug": "leather-tote-bag", "name": "شنطة توت جلد", "desc": "شنطة يد كبيرة من الجلد الصناعي بجيب داخلي بسوستة.", "cat": "accessories", "price": 720, "cmp": 890, "images": [], "sizes": ["مقاس واحد"], "colors": ["بني", "أسود"], "stock": 24, "hygiene": false, "sold": 29}, {"slug": "silk-scarf", "name": "إيشارب حرير", "desc": "إيشارب ستان حريري بطبعة هندسية، مقاس 90×90 سم.", "cat": "accessories", "price": 280, "cmp": null, "images": [], "sizes": ["مقاس واحد"], "colors": ["متعدد الألوان"], "stock": 12, "hygiene": false, "sold": 44}], "returnsLog": [], "ordersLog": []}</script>
+</head>
+<body>
+<div class="announce" id="announce"></div>
+<header class="header"><div class="wrap">
+<a href="#home" class="logo">2M <b>COLLECTION</b></a>
+<nav class="nav" id="nav" aria-label="القائمة الرئيسية"></nav>
+<form id="hsearch" role="search" class="hsearch" style="display:flex"><input name="q" aria-label="ابحثي" placeholder="ابحثي عن منتج" style="min-height:40px;width:170px"></form>
+<a href="#cart" class="cartlink"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>السلة <span class="n" id="ccount">0</span></a>
+</div></header>
+<main id="app"><noscript><p class="wrap section">يُرجى تفعيل JavaScript لاستخدام المتجر.</p></noscript></main>
+<footer class="footer"><div class="wrap">
+<div><div class="logo">2M COLLECTION</div><p class="small" style="margin-top:10px">أزياء نسائية مختارة بعناية، مع شحن لكل محافظات مصر والدفع عند الاستلام.</p></div>
+<div><h3>تسوقي</h3><a href="#shop">كل المنتجات</a><a href="#shop-offers">العروض</a><a href="#faq">الأسئلة الشائعة</a><a href="#about">من نحن</a></div>
+<div><h3>خدمة العملاء</h3><a href="#track">تتبع طلبك</a><a href="#returns">طلب استبدال أو استرجاع</a><a href="#shipping">سياسة الشحن والتوصيل</a><a href="#returns-policy">سياسة الاستبدال والاسترجاع</a><a href="#privacy">سياسة الخصوصية</a></div>
+<div><h3>تواصلي معنا</h3><a href="#contact">اتصال: <span id="fphone" dir="ltr"></span></a><a id="fwa" target="_blank" rel="noopener">واتساب</a><a href="#admin">لوحة الإدارة</a></div>
+</div><div class="copy">© 2M COLLECTION. جميع الحقوق محفوظة.</div></footer>
+<a class="wa-float" id="wafloat" target="_blank" rel="noopener" aria-label="تواصلي معنا على واتساب"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+<script>
+{
+/* ====== 2M COLLECTION — متجر في ملف واحد ======
+   البيانات (المنتجات، الشحن، السياسات، الأسئلة) موجودة في وسم store-data أعلى الملف.
+   عدّليها من لوحة الإدارة (#admin) ثم اضغطي «حفظ نسخة index.html محدثة» وارفعي الملف الجديد. */
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const BASE = JSON.parse(document.getElementById('store-data').textContent);
+const LKEY = '2m_admin_draft_v1', CKEY = '2m_cart_v1';
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+let D = ls.get(LKEY, null) || structuredClone(BASE);
+let cart = ls.get(CKEY, { items: [], coupon: '' });
+const LEGAL = { return_days: 14, defect_days: 30, refund_days: 7 };
+const app = document.getElementById('app');
+
+/* ---------- أدوات ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 2 });
+const money = (n) => nf.format(Math.round((n || 0) * 100) / 100) + ' ج.م';
+const digits = (s) => String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const normPhone = (p) => { let s = digits(p).replace(/\D/g, ''); if (s.startsWith('0020')) s = s.slice(4); else if (s.startsWith('20') && s.length === 12) s = s.slice(2); if (s.length === 10 && s[0] === '1') s = '0' + s; return s; };
+const okPhone = (p) => /^01[0125]\d{8}$/.test(p);
+const wa = (text, num = D.store.whatsapp) => `https://wa.me/${String(num).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+const fill = (t) => String(t || '').replaceAll('{phone}', D.store.phone).replaceAll('{return_days}', D.returns.return_days).replaceAll('{defect_days}', D.returns.defect_days).replaceAll('{refund_days}', D.returns.refund_days);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const prod = (slug) => D.products.find((p) => p.slug === slug);
+const catName = (slug) => D.categories.find((c) => c.slug === slug)?.name || '';
+const saveCart = () => { ls.set(CKEY, cart); updCount(); };
+const saveDraft = () => ls.set(LKEY, D);
+const STORE_FAULT = ['defect', 'wrong_item', 'not_as_described'];
+const REASON = { defect: 'عيب تصنيع', wrong_item: 'منتج مختلف عن المطلوب', not_as_described: 'غير مطابق للمواصفات المعلنة', size: 'المقاس غير مناسب', changed_mind: 'غيّرت رأيي', other: 'سبب آخر' };
+const RSTATUS = { new: 'جديد', reviewing: 'قيد المراجعة', approved: 'تمت الموافقة', rejected: 'مرفوض', pickup: 'تم تحديد موعد الاستلام', received: 'تم استلام المنتج', exchanged: 'تم الاستبدال', refunded: 'تم رد المبلغ', closed: 'مغلق' };
+const OSTATUS = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'جاري التجهيز', shipped: 'تم الشحن', delivered: 'تم التسليم', cancelled: 'ملغي', returned: 'مرتجع' };
+
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+const TONES = [['#f1d6dc', '#6e1a37'], ['#efe3d3', '#8a6a2f'], ['#e6dde8', '#5b3a63'], ['#e9e1dc', '#5e4a3f'], ['#f4e4e1', '#8c2547']];
+function ph(seed, label) {
+  const [bg, fg] = TONES[hash(seed) % TONES.length];
+  return `<svg viewBox="0 0 400 500" role="img" aria-label="${esc(label || 'صورة المنتج')}" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="${bg}"/><circle cx="320" cy="90" r="140" fill="${fg}" opacity=".07"/><g fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M200 120a22 22 0 1 1 22 22c-12 0-22 6-22 18v8"/><path d="M200 168 92 236c-14 9-8 30 9 30h198c17 0 23-21 9-30z"/></g>${label ? `<text x="200" y="350" text-anchor="middle" fill="${fg}" font-size="26" font-family="Cairo,sans-serif" font-weight="700">${esc(label)}</text>` : ''}<text x="200" y="460" text-anchor="middle" fill="${fg}" opacity=".5" font-size="16" font-family="sans-serif" letter-spacing="3">2M COLLECTION</text></svg>`;
+}
+const img = (p, i = 0, label) => { const src = p.images?.[i]; return src && /^https:\/\//.test(src) ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">` : ph(p.slug + i, label); };
+const off = (p) => (p.cmp && p.cmp > p.price ? Math.round(100 - (p.price * 100) / p.cmp) : 0);
+
+function card(p) {
+  const o = off(p);
+  return `<a class="pcard" href="#p-${esc(p.slug)}"><div class="img">${img(p, 0, p.name)}${p.stock <= 0 ? '<span class="badge gray">نفد</span>' : o ? `<span class="badge sale">خصم ${o}%</span>` : ''}</div><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}${o ? `<s>${money(p.cmp)}</s>` : ''}</div></a>`;
+}
+function policyHTML(text) {
+  let out = '', list = [], para = [];
+  const flush = () => { if (para.length) out += `<p>${esc(para.join(' '))}</p>`; if (list.length) out += `<ul>${list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`; para = []; list = []; };
+  for (const raw of fill(text).split('\n')) {
+    const l = raw.trim();
+    if (!l) flush();
+    else if (l.startsWith('## ')) { flush(); out += `<h2>${esc(l.slice(3))}</h2>`; }
+    else if (l.startsWith('- ')) { if (para.length) { out += `<p>${esc(para.join(' '))}</p>`; para = []; } list.push(l.slice(2)); }
+    else { if (list.length) flush(); para.push(l); }
+  }
+  flush();
+  return out;
+}
+
+/* ---------- الحساب (نفس منطق السيرفر) ---------- */
+function quote(gov, code) {
+  const lines = [], errors = [];
+  for (const it of cart.items) {
+    const p = prod(it.slug);
+    if (!p) { errors.push('أحد المنتجات لم يعد متاحًا'); continue; }
+    const l = { ...it, name: p.name, price: p.price, total: p.price * it.qty, hygiene: p.hygiene };
+    if (p.stock <= 0) { l.error = 'نفد من المخزون'; errors.push(`${p.name}: نفد من المخزون`); }
+    lines.push(l);
+  }
+  const subtotal = lines.reduce((a, l) => a + l.total, 0);
+  let discount = 0, cfree = false, coupon = null;
+  code = String(code || '').trim().toUpperCase();
+  if (code) {
+    const c = D.coupons.find((x) => x.code === code);
+    if (!c || !c.active) coupon = { ok: false, msg: 'كود الخصم غير صحيح' };
+    else if (subtotal < (c.min || 0)) coupon = { ok: false, msg: `الكود يتطلب طلبًا بقيمة ${money(c.min)} على الأقل` };
+    else { discount = c.kind === 'percent' ? Math.floor(subtotal * Math.min(100, c.value)) / 100 : Math.min(c.value, subtotal); cfree = !!c.free; coupon = { ok: true, msg: cfree && !discount ? 'تم تفعيل الشحن المجاني' : 'تم تطبيق الخصم', code }; }
+  }
+  const z = gov ? D.zones.find((x) => x.g === gov && x.active) : null;
+  if (gov && !z) errors.push('الشحن غير متاح حاليًا لهذه المحافظة');
+  const after = subtotal - discount;
+  const fs = D.freeShip, offer = fs.enabled && subtotal > 0 && after >= fs.threshold;
+  let shipping = z ? z.fee : null;
+  if (shipping !== null && (cfree || offer)) shipping = 0;
+  return { lines, subtotal, discount, shipping, total: after + (shipping || 0), coupon, zone: z, errors, remaining: fs.enabled && !offer ? Math.max(0, fs.threshold - after) : 0 };
+}
+function summaryHTML(q) {
+  return `<h2 style="font-size:22px">ملخص الطلب</h2>
+  <div class="sumrow"><span>المجموع</span><span>${money(q.subtotal)}</span></div>
+  ${q.discount ? `<div class="sumrow" style="color:var(--ok)"><span>الخصم (${esc(q.coupon.code)})</span><span>− ${money(q.discount)}</span></div>` : ''}
+  <div class="sumrow"><span>الشحن${q.zone ? ' إلى ' + esc(q.zone.g) : ''}</span><span>${q.shipping === null ? 'اختاري المحافظة' : q.shipping === 0 ? 'مجاني' : money(q.shipping)}</span></div>
+  ${q.zone ? `<p class="small muted" style="margin:0">مدة التوصيل المتوقعة: من ${q.zone.min} إلى ${q.zone.max} أيام عمل بعد تأكيد الطلب.</p>` : ''}
+  <div class="sumrow total"><span>الإجمالي${q.shipping === null ? ' (بدون الشحن)' : ''}</span><span>${money(q.total)}</span></div>
+  ${q.remaining > 0 ? `<p class="note small" style="margin-top:10px">أضيفي منتجات بقيمة ${money(q.remaining)} لتحصلي على شحن مجاني.</p>` : ''}`;
+}
+const govOptions = (sel = '') => {
+  const regions = [...new Set(D.zones.filter((z) => z.active).map((z) => z.region))];
+  return `<option value="">اختاري المحافظة</option>` + regions.map((r) => `<optgroup label="${esc(r)}">${D.zones.filter((z) => z.active && z.region === r).map((z) => `<option ${z.g === sel ? 'selected' : ''}>${esc(z.g)}</option>`).join('')}</optgroup>`).join('');
+};
+
+/* ---------- الصفحات ---------- */
+const V = {};
+V.home = () => {
+  const best = [...D.products].sort((a, b) => b.sold - a.sold).slice(0, 8);
+  const offers = D.products.filter((p) => off(p)).sort((a, b) => off(b) - off(a)).slice(0, 4);
+  const minFee = Math.min(...D.zones.filter((z) => z.active).map((z) => z.fee));
+  const trust = [['شحن لكل المحافظات', `يبدأ من ${money(minFee)}`, 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1'], ['الدفع عند الاستلام', 'افحصي طلبك وادفعي', 'M3 6h18v12H3zM3 10h18M7 15h3'], [`استبدال خلال ${D.returns.return_days} يومًا`, 'وفقًا لقانون حماية المستهلك', 'M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 6'], ['خدمة عملاء وواتساب', D.store.phone, 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2']];
+  return `<section class="hero"><div class="wrap"><div><span class="badge">تشكيلة الموسم</span><h1 style="margin-top:12px">أناقتك اليومية، من البيت لحد السهرة</h1><p>فساتين وبلوزات ولانجيري وإكسسوارات مختارة بعناية، توصلك لحد باب البيت في أي محافظة، وتدفعي عند الاستلام.</p><div class="row"><a class="btn" href="#shop">تسوقي الآن</a><a class="btn ghost" href="#shop-offers">شوفي العروض</a></div></div><div class="hero-art">${heroArt()}</div></div></section>
+  <section class="trust"><div class="wrap">${trust.map(([t, d, p]) => `<div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><span><strong>${esc(t)}</strong><span class="muted small" dir="auto">${esc(d)}</span></span></div>`).join('')}</div></section>
+  <section class="section wrap"><div class="sechead"><h2>تسوقي حسب القسم</h2></div><div class="cats">${D.categories.map((c) => `<a href="#shop-${c.slug}">${esc(c.name)}</a>`).join('')}</div></section>
+  <section class="wrap" style="padding-bottom:48px"><div class="sechead"><h2>الأكثر مبيعًا</h2><a href="#shop">عرض الكل</a></div><div class="products">${best.map(card).join('')}</div></section>
+  ${offers.length ? `<section style="background:var(--blush)"><div class="wrap section"><div class="sechead"><h2>عروض وخصومات</h2><a href="#shop-offers">كل العروض</a></div><div class="products">${offers.map(card).join('')}</div></div></section>` : ''}
+  <section class="wrap section"><div class="card center" style="padding:28px"><h2>آراء عميلاتنا</h2><p class="muted" style="margin:0">هنا ستظهر تقييمات عميلاتنا الحقيقية بعد أول الطلبات. شاركينا رأيك على واتساب ${esc(D.store.phone)} بعد استلام طلبك.</p></div></section>`;
+};
+function heroArt() {
+  const dr = [[95, '#f1d6dc', 'M0 0c-10 6-16 18-18 30l-34 170h104L18 30C16 18 10 6 0 0Z'], [200, '#b8893b', 'M0 0c-12 8-20 20-22 34l-10 46c-26 40-40 90-44 140h152c-4-50-18-100-44-140l-10-46C20 20 12 8 0 0Z'], [305, '#fffdfb', 'M0 0c-10 6-16 18-18 30l-6 40h48l-6-40C16 18 10 6 0 0Zm-30 74-30 116h120L30 74Z']];
+  return `<svg viewBox="0 0 400 500" role="img" aria-label="تشكيلة فساتين" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#6e1a37"/><circle cx="330" cy="70" r="150" fill="#8c2547"/><circle cx="40" cy="470" r="120" fill="#5a142c"/><line x1="30" y1="96" x2="370" y2="96" stroke="#b8893b" stroke-width="6" stroke-linecap="round"/>${dr.map(([x, f, d]) => `<g transform="translate(${x} 96)"><path d="M0 0v-6a10 10 0 1 1 10 10" fill="none" stroke="#e8d3b0" stroke-width="3"/><path d="M-30 30 0 4l30 26" fill="none" stroke="#e8d3b0" stroke-width="3"/><path transform="translate(0 26)" d="${d}" fill="${f}"/></g>`).join('')}<rect x="40" y="400" width="320" height="4" rx="2" fill="#b8893b" opacity=".6"/><text x="200" y="450" text-anchor="middle" fill="#f8eaed" font-size="22" letter-spacing="6" font-family="El Messiri, serif">2M COLLECTION</text></svg>`;
+}
+
+const shopState = { q: '', sort: 'best', size: '', min: '', max: '' };
+V.shop = (arg) => {
+  const offersMode = arg === 'offers';
+  const cat = !offersMode && D.categories.some((c) => c.slug === arg) ? arg : '';
+  const s = shopState, sort = offersMode ? 'offers' : s.sort;
+  const sizes = [...new Set(D.products.flatMap((p) => p.sizes))];
+  let rows = D.products.filter((p) => (!cat || p.cat === cat) && (!s.q || (p.name + p.desc).includes(s.q.trim())) && (!s.size || p.sizes.includes(s.size)) && (!s.min || p.price >= +digits(s.min)) && (!s.max || p.price <= +digits(s.max)) && (!offersMode || off(p)));
+  const cmp = { best: (a, b) => b.sold - a.sold, new: (a, b) => D.products.indexOf(b) - D.products.indexOf(a), price_asc: (a, b) => a.price - b.price, price_desc: (a, b) => b.price - a.price, offers: (a, b) => off(b) - off(a) };
+  rows.sort(cmp[sort] || cmp.best);
+  const SORTS = { best: 'الأكثر مبيعًا', new: 'الأحدث', price_asc: 'السعر: من الأقل', price_desc: 'السعر: من الأعلى', offers: 'العروض أولًا' };
+  return `<div class="wrap" style="padding-block:28px"><h1>${offersMode ? 'العروض والخصومات' : cat ? esc(catName(cat)) : 'كل المنتجات'}</h1><div class="shop">
+  <aside class="filters"><h3>الأقسام</h3><ul><li><a href="#shop" class="${!cat && !offersMode ? 'on' : ''}">الكل</a></li>${D.categories.map((c) => `<li><a href="#shop-${c.slug}" class="${cat === c.slug ? 'on' : ''}">${esc(c.name)}</a></li>`).join('')}<li><a href="#shop-offers" class="${offersMode ? 'on' : ''}">العروض</a></li></ul>
+  <form id="filters" class="stack"><div><label for="fq">بحث</label><input id="fq" name="q" value="${esc(s.q)}" placeholder="اسم المنتج"></div>
+  <div><label for="fs">الترتيب</label><select id="fs" name="sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === s.sort ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+  <div><label for="fz">المقاس</label><select id="fz" name="size"><option value="">كل المقاسات</option>${sizes.map((z) => `<option ${z === s.size ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></div>
+  <div class="row" style="flex-wrap:nowrap"><div><label for="fmin">من (جنيه)</label><input id="fmin" name="min" inputmode="numeric" value="${esc(s.min)}"></div><div><label for="fmax">إلى (جنيه)</label><input id="fmax" name="max" inputmode="numeric" value="${esc(s.max)}"></div></div>
+  <button class="btn block">تطبيق</button></form></aside>
+  <section><p class="muted">${rows.length} منتج</p>${rows.length ? `<div class="products">${rows.map(card).join('')}</div>` : `<div class="empty card"><h2>لا توجد نتائج</h2><p class="muted">جربي كلمات بحث أخرى أو أزيلي بعض الفلاتر.</p><button class="btn" data-act="clear-filters">عرض كل المنتجات</button></div>`}</section></div></div>`;
+};
+
+const pdp = { color: '', size: '', qty: 1 };
+V.p = (slug) => {
+  const p = prod(slug);
+  if (!p || p.hidden) return V.notfound();
+  const o = off(p), imgs = p.images?.length ? p.images.map((_, i) => i) : [0];
+  const related = D.products.filter((x) => x.cat === p.cat && x.slug !== p.slug && !x.hidden).slice(0, 4);
+  return `<div class="wrap has-sticky"><nav class="small muted" style="padding-top:16px"><a href="#home">الرئيسية</a> / <a href="#shop-${p.cat}">${esc(catName(p.cat))}</a> / ${esc(p.name)}</nav>
+  <div class="pdp"><div><div class="gallery" tabindex="0" aria-label="صور المنتج">${imgs.map((i) => `<div>${img(p, i, i ? '' : p.name)}</div>`).join('')}</div>${imgs.length > 1 ? `<p class="small muted center">اسحبي لعرض باقي الصور (${imgs.length})</p>` : ''}</div>
+  <div>${o ? `<span class="badge sale">خصم ${o}%</span>` : ''}<h1 style="margin-top:8px">${esc(p.name)}</h1><div class="price" style="font-size:26px">${money(p.price)}${o ? `<s>${money(p.cmp)}</s>` : ''}</div><p style="margin-top:14px">${esc(p.desc)}</p>
+  <div class="stack" style="margin-top:18px">
+  ${p.colors.length ? `<div><label>اللون: <span id="lc">${esc(pdp.color || 'اختاري')}</span></label><div class="opts">${p.colors.map((c) => `<button type="button" class="opt" data-act="color" data-v="${esc(c)}" aria-pressed="${pdp.color === c}">${esc(c)}</button>`).join('')}</div></div>` : ''}
+  ${p.sizes.length ? `<div><label>المقاس: <span id="lsz">${esc(pdp.size || 'اختاري')}</span></label><div class="opts">${p.sizes.map((c) => `<button type="button" class="opt" data-act="size" data-v="${esc(c)}" aria-pressed="${pdp.size === c}">${esc(c)}</button>`).join('')}</div></div>` : ''}
+  <p class="small" style="margin:0;color:${p.stock <= 0 ? 'var(--err)' : p.stock <= 3 ? 'var(--warn)' : 'var(--ok)'}">${p.stock <= 0 ? 'نفد من المخزون' : p.stock <= 3 ? `باقي ${p.stock} قطع فقط` : 'متوفر'}</p>
+  <div class="row"><div class="qty"><button type="button" data-act="qty" data-v="1" aria-label="زيادة">+</button><span id="pq">${pdp.qty}</span><button type="button" data-act="qty" data-v="-1" aria-label="تقليل">−</button></div><button class="btn" style="flex:1" data-act="add" data-slug="${esc(p.slug)}" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock <= 0 ? 'نفد من المخزون' : 'أضيفي للسلة'}</button></div>
+  <div id="addmsg" role="status"></div>
+  <div class="sticky-buy"><span class="price">${money(p.price)}</span><button class="btn" data-act="add" data-slug="${esc(p.slug)}" ${p.stock <= 0 ? 'disabled' : ''}>أضيفي للسلة</button></div></div>
+  ${p.hygiene ? `<p class="note warn small" style="margin-top:16px">منتج نظافة شخصية: يصل في تغليف صحي مغلق، ولا يُستبدل أو يُسترجع بعد فتح التغليف إلا في حالة عيب تصنيع أو خطأ في الطلب. <a href="#returns-policy">التفاصيل</a></p>` : ''}
+  <div class="card small" style="margin-top:16px"><p style="margin:0">شحن لجميع المحافظات، والتكلفة تظهر حسب محافظتك قبل تأكيد الطلب. <a href="#shipping">أسعار ومدد الشحن</a></p><p style="margin:6px 0 0">استبدال أو استرجاع خلال ${D.returns.return_days} يومًا من الاستلام. <a href="#returns-policy">السياسة</a></p></div>
+  <a class="btn wa" style="margin-top:14px" target="_blank" rel="noopener" href="${wa('مرحبًا، عندي استفسار عن: ' + p.name)}">اسألي عن المنتج على واتساب</a></div></div>
+  ${related.length ? `<section style="padding-bottom:32px"><h2>منتجات مشابهة</h2><div class="products">${related.map(card).join('')}</div></section>` : ''}</div>`;
+};
+
+let cartGov = '';
+V.cart = () => {
+  if (!cart.items.length) return `<div class="wrap empty"><h1>سلتك فاضية</h1><p class="muted">ابدئي التسوق وأضيفي القطع اللي عجبتك.</p><a class="btn" href="#shop">تسوقي الآن</a></div>`;
+  const q = quote(cartGov, cart.coupon);
+  return `<div class="wrap checkout"><section><h1>السلة</h1>${cart.items.map((it, i) => { const p = prod(it.slug); if (!p) return ''; const l = q.lines.find((x) => x.slug === it.slug && x.size === it.size && x.color === it.color); return `<div class="line"><a class="thumb" href="#p-${esc(p.slug)}">${img(p)}</a><div><a href="#p-${esc(p.slug)}" style="font-weight:700;text-decoration:none">${esc(p.name)}</a><div class="small muted">${esc([it.size, it.color].filter(Boolean).join(' • '))}</div><div class="row" style="margin-top:6px"><div class="qty"><button data-act="cq" data-i="${i}" data-v="1" aria-label="زيادة">+</button><span>${it.qty}</span><button data-act="cq" data-i="${i}" data-v="-1" aria-label="تقليل">−</button></div><button class="linkbtn" data-act="rm" data-i="${i}">حذف</button></div>${l?.error ? `<div class="err">${l.error}</div>` : ''}</div><div class="price">${money(p.price * it.qty)}</div></div>`; }).join('')}</section>
+  <aside><div class="card summary">${summaryHTML(q)}
+  <div class="field" style="margin-top:14px"><label for="cgov">احسبي الشحن لمحافظتك</label><select id="cgov" data-act="cgov">${govOptions(cartGov)}</select></div>
+  <form id="couponf" class="row" style="flex-wrap:nowrap"><input name="code" aria-label="كود الخصم" placeholder="كود الخصم" value="${esc(cart.coupon)}"><button class="btn ghost sm" style="min-height:46px">تطبيق</button></form>
+  ${q.coupon ? `<p class="${q.coupon.ok ? 'small' : 'err'}" style="${q.coupon.ok ? 'color:var(--ok)' : ''}">${esc(q.coupon.msg)} <button class="linkbtn" data-act="nocoupon">إزالة</button></p>` : ''}
+  <a class="btn block" href="#checkout" style="margin-top:12px">إتمام الطلب</a><p class="small muted center" style="margin-top:8px">الدفع عند الاستلام • <a href="#returns-policy">سياسة الاستبدال</a></p></div></aside></div>`;
+};
+
+V.checkout = () => {
+  if (!cart.items.length) return V.cart();
+  const q = quote(cartGov, cart.coupon);
+  return `<form id="checkoutf" class="wrap checkout" novalidate><section><h1>إتمام الطلب</h1><p class="muted">لا تحتاجين لإنشاء حساب. بعد الضغط على «تأكيد الطلب» يُفتح واتساب برسالة طلبك جاهزة، أرسليها لنا ونتواصل معك لتأكيد الطلب.</p>
+  <div class="card"><h2 style="font-size:20px">بيانات التوصيل</h2>
+  <div class="field"><label for="name">الاسم بالكامل</label><input id="name" name="name" autocomplete="name"><div class="err" data-e="name"></div></div>
+  <div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label for="phone">رقم الموبايل (واتساب إن أمكن)</label><input id="phone" name="phone" type="tel" dir="ltr" placeholder="01xxxxxxxxx"><div class="err" data-e="phone"></div></div><div class="field"><label for="alt">رقم إضافي (اختياري)</label><input id="alt" name="alt" type="tel" dir="ltr"></div></div>
+  <div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label for="gov">المحافظة</label><select id="gov" name="gov" data-act="cgov">${govOptions(cartGov)}</select><div class="err" data-e="gov"></div></div><div class="field"><label for="city">المدينة / المنطقة</label><input id="city" name="city"><div class="err" data-e="city"></div></div></div>
+  <div class="field"><label for="address">العنوان بالتفصيل</label><textarea id="address" name="address" placeholder="الشارع، رقم العمارة، الدور، الشقة، علامة مميزة"></textarea><div class="err" data-e="address"></div></div>
+  <div class="field"><label for="notes">ملاحظات (اختياري)</label><input id="notes" name="notes"></div></div>
+  <div class="card" style="margin-top:16px"><h2 style="font-size:20px">طريقة الدفع</h2><label class="check"><input type="radio" checked> الدفع عند الاستلام (كاش)</label><p class="small muted" style="margin:0">يُفضل مراجعة المنتجات عند الاستلام والتواصل معنا فورًا في حالة وجود أي مشكلة.</p></div></section>
+  <aside><div class="card summary" id="sum">${summaryHTML(q)}</div><div class="card" style="margin-top:12px">
+  ${cart.items.map((it) => { const p = prod(it.slug); return p ? `<div class="sumrow small"><span>${esc(p.name)} × ${it.qty} <span class="muted">(${esc([it.size, it.color].filter(Boolean).join(' / '))})</span></span><span>${money(p.price * it.qty)}</span></div>` : ''; }).join('')}
+  <p class="small note" style="margin:12px 0">يُرجى التأكد من صحة رقم الهاتف والعنوان قبل تأكيد الطلب. رسوم الشحن الموضحة هي الرسوم النهائية، ولن تُضاف أي رسوم أخرى.</p>
+  <label class="check small"><input type="checkbox" name="agree"><span>قرأت ووافقت على <a href="#shipping" target="_blank">سياسة الشحن</a> و<a href="#returns-policy" target="_blank">سياسة الاستبدال والاسترجاع</a></span></label><div class="err" data-e="agree"></div>
+  ${q.errors.length ? `<div class="note err small" style="margin-top:10px">${esc(q.errors.join(' — '))}</div>` : ''}
+  <button class="btn block wa" style="margin-top:12px" ${q.errors.length ? 'disabled' : ''}>تأكيد الطلب عبر واتساب</button><a href="#cart" class="small" style="display:block;text-align:center;margin-top:8px">الرجوع للسلة</a></div></aside></form>`;
+};
+
+let lastOrder = null;
+V.done = () => {
+  if (!lastOrder) return V.home();
+  return `<div class="wrap" style="max-width:760px;padding-block:32px"><div class="note ok"><h1 style="font-size:28px">طلبك جاهز يا ${esc(lastOrder.first)}</h1><p>رقم الطلب <strong dir="ltr">${esc(lastOrder.num)}</strong>. إذا لم يُفتح واتساب تلقائيًا، اضغطي الزر بالأسفل وأرسلي الرسالة، فالطلب يُعتمد بعد وصول رسالتك وتأكيده معك هاتفيًا أو على واتساب.</p>
+  <p style="margin:0">مدة التوصيل المتوقعة إلى ${esc(lastOrder.gov)}: من ${lastOrder.min} إلى ${lastOrder.max} أيام عمل بعد التأكيد.</p></div>
+  <div class="row" style="margin-block:16px"><a class="btn wa" target="_blank" rel="noopener" href="${wa(lastOrder.msg)}">إرسال الطلب على واتساب</a><button class="btn ghost" data-act="copy">نسخ نص الطلب</button></div>
+  <pre class="card" style="white-space:pre-wrap;font:15px/1.7 Cairo,sans-serif">${esc(lastOrder.msg)}</pre></div>`;
+};
+
+V.track = () => `<div class="wrap" style="max-width:760px;padding-block:32px"><h1>تتبع طلبك</h1><p class="muted">اكتبي رقم الطلب ورقم الموبايل وسنرد عليك على واتساب بحالة طلبك والموعد المتوقع للتوصيل. ونبلغك فورًا بأي تأخير أو تغيير في الموعد.</p>
+<form id="trackf" class="card"><div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label for="tn">رقم الطلب</label><input id="tn" name="num" dir="ltr" placeholder="2M-123456"></div><div class="field"><label for="tp">رقم الموبايل</label><input id="tp" name="phone" type="tel" dir="ltr"></div></div><button class="btn wa">استعلمي على واتساب</button></form>
+<p class="muted" style="margin-top:16px">أو اتصلي بنا: <span dir="ltr">${esc(D.store.phone)}</span></p></div>`;
+
+const rf = { kind: 'exchange' };
+V.returns = () => `<div class="wrap" style="max-width:820px;padding-block:32px"><h1>طلب استبدال أو استرجاع</h1><p class="muted">املئي البيانات وسيتم إرسال طلبك لنا على واتساب، أو تواصلي مباشرة بالاتصال أو واتساب على <span dir="ltr">${esc(D.store.phone)}</span>. <a href="#returns-policy">اقرئي السياسة</a></p>
+<form id="returnf" class="stack"><div class="card"><div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label for="rn">رقم الطلب</label><input id="rn" name="num" dir="ltr"></div><div class="field"><label for="rp">رقم الموبايل المسجل في الطلب</label><input id="rp" name="phone" type="tel" dir="ltr"></div><div class="field"><label for="rd">تاريخ استلام الطلب</label><input id="rd" name="date" type="date" max="${today()}"></div><div class="field"><label for="ritem">المنتج (الاسم والمقاس واللون والكمية)</label><input id="ritem" name="item" placeholder="مثال: فستان ميدي كتان M زيتي × 1"></div></div></div>
+<div class="card"><h3>نوع الطلب والسبب</h3><div class="opts" style="margin-bottom:12px"><button type="button" class="opt" data-act="rkind" data-v="exchange" aria-pressed="${rf.kind === 'exchange'}">استبدال</button><button type="button" class="opt" data-act="rkind" data-v="return" aria-pressed="${rf.kind === 'return'}">استرجاع</button></div>
+<div class="field"><label for="rr">السبب</label><select id="rr" name="reason"><option value="">اختاري السبب</option>${Object.entries(REASON).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+<label class="check"><input type="checkbox" name="hygiene"> المنتج لانجيري أو ملابس داخلية</label><label class="check" style="margin-top:6px"><input type="checkbox" name="opened"> تم فتح التغليف الصحي</label>
+${rf.kind === 'exchange' ? `<div class="field" style="margin-top:12px"><label for="rw">المطلوب بدلًا منه</label><input id="rw" name="wish" placeholder="مثال: نفس الفستان مقاس L"></div>` : ''}
+<div class="field" style="margin-top:12px"><label for="rdesc">تفاصيل إضافية</label><textarea id="rdesc" name="desc"></textarea></div>
+<p class="small muted">يجب أن يكون المنتج بحالته الأصلية وغير مستخدم وبالتغليف والملحقات الأصلية، باستثناء حالات العيوب أو عدم المطابقة. عند وجود عيب، أرسلي صور المنتج في نفس محادثة واتساب.</p></div>
+<div id="rmsg"></div><button class="btn wa">إرسال الطلب على واتساب</button></form></div>`;
+
+const policyPage = (key, extra = '') => { const pg = D.pages[key]; return `<article class="wrap policy"><h1>${esc(pg.title)}</h1>${policyHTML(pg.body)}${extra}</article>`; };
+V.shipping = () => policyPage('shipping', `<h2>أسعار ومدد الشحن حسب المحافظة</h2>${D.freeShip.enabled ? `<p class="note ok">${esc(D.freeShip.label)} (وفقًا لشروط العرض المعلن).</p>` : ''}<div class="scroll"><table><thead><tr><th>المحافظة</th><th>رسوم الشحن</th><th>مدة التوصيل (أيام عمل)</th></tr></thead><tbody>${D.zones.filter((z) => z.active).map((z) => `<tr><td>${esc(z.g)}</td><td>${money(z.fee)}</td><td>من ${z.min} إلى ${z.max}</td></tr>`).join('')}</tbody></table></div>`);
+V['returns-policy'] = () => policyPage('returns', `<div class="card" style="margin-top:24px"><h2 style="margin-top:0">ملخص سريع</h2><ul><li>استبدال أو استرجاع خلال ${D.returns.return_days} يومًا من الاستلام للمنتج بحالته الأصلية.</li><li>المنتج المعيب أو غير المطابق أو الخاطئ: خلال ${D.returns.defect_days} يومًا، والمتجر يتحمل الشحن.</li><li>رد المبلغ خلال مدة لا تتجاوز ${D.returns.refund_days} أيام من إعادة المنتج.</li></ul><a class="btn" href="#returns">قدمي طلب استبدال أو استرجاع</a></div>`);
+V.privacy = () => policyPage('privacy');
+V.about = () => policyPage('about');
+V.faq = () => `<div class="wrap policy"><h1>الأسئلة الشائعة</h1>${D.faqs.map((f, i) => `<details class="faq" ${i ? '' : 'open'}><summary>${esc(f.q)}</summary><div>${esc(fill(f.a))}</div></details>`).join('')}<p class="muted" style="margin-top:20px">لم تجدي إجابة سؤالك؟ تواصلي معنا على <span dir="ltr">${esc(D.store.phone)}</span> (اتصال وواتساب).</p></div>`;
+V.contact = () => `<div class="wrap policy"><h1>تواصلي معنا</h1><p>فريق خدمة العملاء جاهز يساعدك في أي استفسار عن المنتجات أو حالة طلبك أو الاستبدال والاسترجاع.</p><div class="grid g2"><div class="card"><h3>اتصال هاتفي</h3><p dir="ltr" style="font-size:22px;font-weight:800;text-align:end">${esc(D.store.phone)}</p><a class="btn ghost" href="tel:${esc(D.store.phone)}">اتصلي الآن</a></div><div class="card"><h3>واتساب</h3><p dir="ltr" style="font-size:22px;font-weight:800;text-align:end">${esc(D.store.phone)}</p><a class="btn wa" target="_blank" rel="noopener" href="${wa('مرحبًا 2M COLLECTION')}">راسلينا على واتساب</a></div></div>${D.store.hours ? `<p style="margin-top:16px">مواعيد العمل: ${esc(D.store.hours)}</p>` : ''}</div>`;
+V.notfound = () => `<div class="empty"><h1>الصفحة غير موجودة</h1><a class="btn" href="#home">الرئيسية</a></div>`;
+
+/* ---------- لوحة الإدارة ---------- */
+let adminTab = 'returns', adminOk = false;
+V.admin = () => {
+  if (!adminOk) return `<div class="wrap" style="max-width:420px;padding-block:48px"><form id="adminlogin" class="card"><h1 style="font-size:24px">لوحة الإدارة</h1><p class="small muted">الرقم السري الافتراضي 2468، غيّريه من تبويب «الإعدادات».</p><div class="field"><label for="pin">الرقم السري</label><input id="pin" name="pin" type="password" inputmode="numeric"></div><div class="err" id="pinerr"></div><button class="btn block">دخول</button></form></div>`;
+  const tabs = { returns: 'الاستبدال والاسترجاع', orders: 'سجل الطلبات', shipping: 'الشحن', policies: 'السياسات', settings: 'المدد والإعدادات', faq: 'الأسئلة الشائعة', products: 'المنتجات', coupons: 'الكوبونات' };
+  const dirty = JSON.stringify(D) !== JSON.stringify(BASE);
+  return `<div class="wrap" style="padding-block:24px"><div class="row between"><h1 style="margin:0">لوحة الإدارة</h1><div class="row"><button class="btn gold" data-act="export">حفظ نسخة index.html محدثة</button>${dirty ? '<button class="btn ghost sm" data-act="discard">إلغاء التعديلات غير المحفوظة</button>' : ''}</div></div>
+  <p class="note small" style="margin-top:12px">${dirty ? 'لديك تعديلات تظهر في هذا المتصفح فقط. لنشرها للعميلات: اضغطي «حفظ نسخة index.html محدثة» وارفعي الملف الجديد مكان القديم على الاستضافة.' : 'كل تعديل هنا يُحفظ في هذا المتصفح فورًا، ثم احفظي نسخة index.html محدثة وارفعيها لتظهر للعميلات.'}</p>
+  <nav class="tabs" style="margin-top:14px">${Object.entries(tabs).map(([k, v]) => `<a href="#admin" data-act="tab" data-v="${k}" class="${adminTab === k ? 'on' : ''}">${v}</a>`).join('')}</nav><div id="atab">${A[adminTab]()}</div></div>`;
+};
+const A = {};
+const inp = (path, val, attrs = '') => `<input data-bind="${path}" value="${esc(val)}" ${attrs}>`;
+A.returns = () => `<p class="small muted">سجّلي هنا كل طلب استبدال أو استرجاع يصلك على واتساب أو الهاتف، وتابعي حالته والإجراء الذي تم.</p>
+<form id="addret" class="card"><h3>تسجيل طلب جديد</h3><div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label>رقم الأوردر</label><input name="order" required></div><div class="field"><label>اسم العميلة والهاتف</label><input name="customer"></div><div class="field"><label>المنتج</label><input name="item"></div><div class="field"><label>النوع</label><select name="kind"><option value="exchange">استبدال</option><option value="return">استرجاع</option></select></div><div class="field"><label>السبب</label><select name="reason">${Object.entries(REASON).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div><div class="field"><label>تاريخ استلام الأوردر</label><input name="delivered" type="date"></div></div><button class="btn">إضافة</button></form>
+${D.returnsLog.length ? '' : '<p class="muted">لا توجد طلبات مسجلة بعد.</p>'}
+${D.returnsLog.map((r, i) => { const fault = STORE_FAULT.includes(r.reason); const days = r.delivered ? Math.floor((new Date(r.created) - new Date(r.delivered)) / 864e5) : null; const lim = fault ? D.returns.defect_days : D.returns.return_days; return `<div class="card"><div class="row between"><b>${esc(r.id)} • ${r.kind === 'exchange' ? 'استبدال' : 'استرجاع'} • أوردر ${esc(r.order)}</b><span class="badge">${RSTATUS[r.status]}</span></div>
+<p class="small" style="margin:6px 0">${esc(r.customer)} • ${esc(r.item)} • السبب: <b>${REASON[r.reason]}</b> ${fault ? '<span class="badge warn">المتجر يتحمل الشحن</span>' : ''} ${days !== null ? (days <= lim ? `<span class="badge ok">داخل المدة (${days} من ${lim} يومًا)</span>` : `<span class="badge gray">خارج المدة (${days} يومًا)</span>`) : ''}</p>
+<div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label>الحالة</label><select data-bind="returnsLog.${i}.status">${Object.entries(RSTATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="field"><label>المبلغ المسترد (جنيه)</label>${inp(`returnsLog.${i}.refund`, r.refund || '', 'inputmode="decimal"')}</div><div class="field"><label>طريقة الاسترداد</label>${inp(`returnsLog.${i}.method`, r.method || '')}</div><div class="field"><label>الإجراء الذي تم اتخاذه</label>${inp(`returnsLog.${i}.action`, r.action || '')}</div></div>
+<button class="linkbtn" data-act="delret" data-i="${i}">حذف</button></div>`; }).join('')}`;
+A.orders = () => `<p class="small muted">سجل بسيط للطلبات الواصلة على واتساب لمتابعة حالتها والموعد المتوقع.</p>
+<form id="addord" class="card row"><input name="num" placeholder="رقم الطلب" required style="flex:1"><input name="customer" placeholder="العميلة والهاتف" style="flex:2"><input name="total" placeholder="الإجمالي" inputmode="decimal" style="flex:1"><button class="btn sm" style="min-height:46px">إضافة</button></form>
+<div class="card scroll"><table><thead><tr><th>الطلب</th><th>العميلة</th><th>الإجمالي</th><th>الحالة</th><th>الموعد المتوقع</th><th></th></tr></thead><tbody>${D.ordersLog.map((o, i) => `<tr><td dir="ltr">${esc(o.num)}</td><td>${esc(o.customer)}</td><td>${esc(o.total)}</td><td><select data-bind="ordersLog.${i}.status">${Object.entries(OSTATUS).map(([k, v]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${v}</option>`).join('')}</select></td><td>${inp(`ordersLog.${i}.eta`, o.eta || '', 'type="date"')}</td><td><button class="linkbtn" data-act="delord" data-i="${i}">حذف</button></td></tr>`).join('')}</tbody></table>${D.ordersLog.length ? '' : '<p class="muted">لا توجد طلبات مسجلة.</p>'}</div>`;
+A.shipping = () => `<div class="card"><h3>عرض الشحن المجاني</h3><label class="check"><input type="checkbox" data-bind="freeShip.enabled" ${D.freeShip.enabled ? 'checked' : ''}> تفعيل العرض</label><div class="grid g2" style="gap:0;column-gap:12px;margin-top:10px"><div class="field"><label>الحد الأدنى للطلب (جنيه)</label>${inp('freeShip.threshold', D.freeShip.threshold, 'inputmode="numeric" data-num')}</div><div class="field"><label>نص العرض</label>${inp('freeShip.label', D.freeShip.label)}</div></div></div>
+<div class="card"><h3>المحافظات</h3><p class="small muted">ألغي تفعيل أي محافظة لا يغطيها الشحن وستختفي من صفحة الطلب. المدد بأيام العمل.</p><div class="scroll"><table><thead><tr><th>مفعّل</th><th>المحافظة</th><th>المنطقة</th><th>الرسوم (جنيه)</th><th>من</th><th>إلى</th></tr></thead><tbody>${D.zones.map((z, i) => `<tr><td><input type="checkbox" data-bind="zones.${i}.active" ${z.active ? 'checked' : ''} aria-label="تفعيل"></td><td>${esc(z.g)}</td><td>${inp(`zones.${i}.region`, z.region, 'style="width:140px"')}</td><td>${inp(`zones.${i}.fee`, z.fee, 'inputmode="numeric" data-num style="width:80px"')}</td><td>${inp(`zones.${i}.min`, z.min, 'inputmode="numeric" data-num style="width:56px"')}</td><td>${inp(`zones.${i}.max`, z.max, 'inputmode="numeric" data-num style="width:56px"')}</td></tr>`).join('')}</tbody></table></div></div>`;
+A.policies = () => Object.entries({ shipping: 'سياسة الشحن والتوصيل', returns: 'سياسة الاستبدال والاسترجاع', privacy: 'سياسة الخصوصية', about: 'من نحن' }).map(([k, t]) => `<details class="faq"><summary>${t}</summary><div><div class="field"><label>العنوان</label>${inp(`pages.${k}.title`, D.pages[k].title)}</div><div class="field"><label>النص</label><textarea data-bind="pages.${k}.body" style="min-height:380px">${esc(D.pages[k].body)}</textarea></div>${k === 'returns' ? '<p class="note warn small">لا تُضيفي شروطًا تنتقص من حقوق المستهلك في القانون 181 لسنة 2018 ولائحته التنفيذية. يُنصح بمراجعة النص النهائي مع مستشار قانوني.</p>' : ''}</div></details>`).join('') + `<p class="note small">طريقة الكتابة: سطر يبدأ بـ «## » عنوان قسم، وسطر يبدأ بـ «- » بند في قائمة، وسطر فارغ لفقرة جديدة. ويمكن استخدام {phone} و{return_days} و{defect_days} و{refund_days}.</p>`;
+A.settings = () => `<div class="grid g2"><div class="card"><h3>مدد الاستبدال والاسترجاع</h3><p class="small muted">لا يقبل النظام قيمًا تقل عن حقوق المستهلك في القانون 181 لسنة 2018.</p><div class="field"><label>مدة الاستبدال/الاسترجاع (يوم، 14 على الأقل)</label>${inp('returns.return_days', D.returns.return_days, 'inputmode="numeric" data-num data-legal="min14"')}</div><div class="field"><label>المنتجات المعيبة أو غير المطابقة (يوم، 30 على الأقل)</label>${inp('returns.defect_days', D.returns.defect_days, 'inputmode="numeric" data-num data-legal="min30"')}</div><div class="field"><label>أقصى مدة لرد المبلغ (يوم، 7 كحد أقصى)</label>${inp('returns.refund_days', D.returns.refund_days, 'inputmode="numeric" data-num data-legal="max7"')}</div><div class="err" id="legalerr"></div></div>
+<div class="card"><h3>التواصل والدخول</h3><div class="field"><label>رقم خدمة العملاء</label>${inp('store.phone', D.store.phone, 'dir="ltr"')}</div><div class="field"><label>رقم واتساب بالصيغة الدولية</label>${inp('store.whatsapp', D.store.whatsapp, 'dir="ltr"')}</div><div class="field"><label>مواعيد العمل (اختياري)</label>${inp('store.hours', D.store.hours || '')}</div><div class="field"><label>الرقم السري للوحة الإدارة</label>${inp('store.pin', D.store.pin || '2468', 'dir="ltr"')}</div></div></div>`;
+A.faq = () => D.faqs.map((f, i) => `<div class="card"><div class="field"><label>السؤال</label>${inp(`faqs.${i}.q`, f.q)}</div><div class="field"><label>الإجابة</label><textarea data-bind="faqs.${i}.a">${esc(f.a)}</textarea></div><button class="linkbtn" data-act="delfaq" data-i="${i}">حذف السؤال</button></div>`).join('') + `<button class="btn" data-act="addfaq">إضافة سؤال</button>`;
+A.products = () => D.products.map((p, i) => `<details class="faq"><summary>${esc(p.name)} • ${money(p.price)} • المخزون ${p.stock}${p.hidden ? ' • مخفي' : ''}</summary><div><div class="grid g2" style="gap:0;column-gap:12px"><div class="field"><label>الاسم</label>${inp(`products.${i}.name`, p.name)}</div><div class="field"><label>القسم</label><select data-bind="products.${i}.cat">${D.categories.map((c) => `<option value="${c.slug}" ${c.slug === p.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>السعر (جنيه)</label>${inp(`products.${i}.price`, p.price, 'inputmode="numeric" data-num')}</div><div class="field"><label>السعر قبل الخصم</label>${inp(`products.${i}.cmp`, p.cmp || '', 'inputmode="numeric" data-num')}</div><div class="field"><label>المخزون</label>${inp(`products.${i}.stock`, p.stock, 'inputmode="numeric" data-num')}</div><div class="field"><label>المقاسات (بفاصلة)</label>${inp(`products.${i}.sizes`, p.sizes.join('، '), 'data-list')}</div><div class="field"><label>الألوان (بفاصلة)</label>${inp(`products.${i}.colors`, p.colors.join('، '), 'data-list')}</div></div><div class="field"><label>الوصف</label><textarea data-bind="products.${i}.desc">${esc(p.desc)}</textarea></div><div class="field"><label>روابط الصور (https، رابط في كل سطر)</label><textarea dir="ltr" data-bind="products.${i}.images" data-lines>${esc((p.images || []).join('\n'))}</textarea></div><label class="check"><input type="checkbox" data-bind="products.${i}.hygiene" ${p.hygiene ? 'checked' : ''}> منتج نظافة شخصية (لانجيري/ملابس داخلية)</label><label class="check"><input type="checkbox" data-bind="products.${i}.hidden" ${p.hidden ? 'checked' : ''}> إخفاء من المتجر</label></div></details>`).join('') + `<button class="btn" data-act="addprod">إضافة منتج</button>`;
+A.coupons = () => D.coupons.map((c, i) => `<div class="card row"><div><label>الكود</label>${inp(`coupons.${i}.code`, c.code, 'dir="ltr" style="width:140px"')}</div><div><label>النوع</label><select data-bind="coupons.${i}.kind"><option value="percent" ${c.kind === 'percent' ? 'selected' : ''}>نسبة %</option><option value="fixed" ${c.kind === 'fixed' ? 'selected' : ''}>مبلغ ثابت</option></select></div><div><label>القيمة</label>${inp(`coupons.${i}.value`, c.value, 'data-num style="width:80px"')}</div><div><label>حد أدنى</label>${inp(`coupons.${i}.min`, c.min, 'data-num style="width:90px"')}</div><label class="check"><input type="checkbox" data-bind="coupons.${i}.free" ${c.free ? 'checked' : ''}> شحن مجاني</label><label class="check"><input type="checkbox" data-bind="coupons.${i}.active" ${c.active ? 'checked' : ''}> مفعّل</label><button class="linkbtn" data-act="delcoupon" data-i="${i}">حذف</button></div>`).join('') + `<button class="btn" data-act="addcoupon">إضافة كوبون</button>`;
+
+/* ---------- التوجيه ---------- */
+function render() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+  let [view, ...rest] = h.split('-');
+  let arg = rest.join('-');
+  if (h === 'returns-policy') { view = 'returns-policy'; arg = ''; }
+  const fn = V[view] || V.notfound;
+  app.innerHTML = fn(arg);
+  document.title = (view === 'p' && prod(arg) ? prod(arg).name + ' | ' : '') + '2M COLLECTION | أزياء نسائية أونلاين في مصر';
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
+  renderChrome();
+}
+function renderChrome() {
+  document.getElementById('announce').textContent = D.freeShip.enabled ? `${D.freeShip.label} • الدفع عند الاستلام` : `شحن لجميع المحافظات • الدفع عند الاستلام • استبدال واسترجاع خلال ${D.returns.return_days} يومًا`;
+  document.getElementById('fphone').textContent = D.store.phone;
+  document.getElementById('fwa').href = wa('مرحبًا 2M COLLECTION');
+  document.getElementById('wafloat').href = wa('مرحبًا 2M COLLECTION، عندي استفسار');
+  document.getElementById('nav').innerHTML = `<a href="#shop">كل المنتجات</a>${D.categories.map((c) => `<a href="#shop-${c.slug}">${esc(c.name)}</a>`).join('')}<a href="#track">تتبع طلبك</a>`;
+  updCount();
+}
+function updCount() { document.getElementById('ccount').textContent = cart.items.reduce((a, b) => a + b.qty, 0); }
+addEventListener('hashchange', () => { pdp.color = pdp.size = ''; pdp.qty = 1; render(); scrollTo(0, 0); });
+
+/* ---------- الأحداث ---------- */
+function setPath(path, value) { const ks = path.split('.'); let o = D; for (const k of ks.slice(0, -1)) o = o[k]; o[ks.at(-1)] = value; }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'SELECT') return;
+  const act = b.dataset.act, v = b.dataset.v, i = +b.dataset.i;
+  if (act === 'color' || act === 'size') { pdp[act] = v; b.parentElement.querySelectorAll('.opt').forEach((x) => x.setAttribute('aria-pressed', x === b)); document.getElementById(act === 'color' ? 'lc' : 'lsz').textContent = v; document.getElementById('addmsg').innerHTML = ''; }
+  else if (act === 'qty') { pdp.qty = Math.max(1, Math.min(20, pdp.qty + +v)); document.getElementById('pq').textContent = pdp.qty; }
+  else if (act === 'add') {
+    const p = prod(b.dataset.slug), m = document.getElementById('addmsg');
+    if (p.colors.length && !pdp.color) return (m.innerHTML = '<p class="note err">اختاري اللون أولًا</p>');
+    if (p.sizes.length && !pdp.size) return (m.innerHTML = '<p class="note err">اختاري المقاس أولًا</p>');
+    const ex = cart.items.find((x) => x.slug === p.slug && x.size === pdp.size && x.color === pdp.color);
+    if (ex) ex.qty = Math.min(20, ex.qty + pdp.qty); else cart.items.push({ slug: p.slug, size: pdp.size, color: pdp.color, qty: pdp.qty });
+    saveCart(); track('AddToCart');
+    m.innerHTML = '<p class="note ok">تمت الإضافة إلى السلة <a href="#cart">عرض السلة وإتمام الطلب</a></p>';
+  }
+  else if (act === 'cq') { cart.items[i].qty = Math.max(1, Math.min(20, cart.items[i].qty + +v)); saveCart(); render(); }
+  else if (act === 'rm') { cart.items.splice(i, 1); saveCart(); render(); }
+  else if (act === 'nocoupon') { cart.coupon = ''; saveCart(); render(); }
+  else if (act === 'clear-filters') { Object.assign(shopState, { q: '', sort: 'best', size: '', min: '', max: '' }); location.hash = 'shop'; render(); }
+  else if (act === 'copy') { navigator.clipboard?.writeText(lastOrder.msg).then(() => (b.textContent = 'تم النسخ'), () => {}); }
+  else if (act === 'rkind') { rf.kind = v; const f = document.getElementById('returnf'); const keep = Object.fromEntries(new FormData(f)); render(); const nf2 = document.getElementById('returnf'); for (const [k, val] of Object.entries(keep)) { const el = nf2.elements[k]; if (el) el.type === 'checkbox' ? (el.checked = true) : (el.value = val); } }
+  else if (act === 'tab') { e.preventDefault(); adminTab = v; render(); }
+  else if (act === 'export') exportFile();
+  else if (act === 'discard') { ls.del(LKEY); D = structuredClone(BASE); render(); }
+  else if (act === 'delret') { D.returnsLog.splice(i, 1); saveDraft(); render(); }
+  else if (act === 'delord') { D.ordersLog.splice(i, 1); saveDraft(); render(); }
+  else if (act === 'delfaq') { D.faqs.splice(i, 1); saveDraft(); render(); }
+  else if (act === 'addfaq') { D.faqs.push({ q: 'سؤال جديد', a: 'الإجابة' }); saveDraft(); render(); }
+  else if (act === 'delcoupon') { D.coupons.splice(i, 1); saveDraft(); render(); }
+  else if (act === 'addcoupon') { D.coupons.push({ code: 'NEWCODE', kind: 'percent', value: 10, min: 0, free: false, active: false }); saveDraft(); render(); }
+  else if (act === 'addprod') { D.products.push({ slug: 'p' + Date.now().toString(36), name: 'منتج جديد', desc: '', cat: D.categories[0].slug, price: 0, cmp: null, images: [], sizes: ['S', 'M', 'L'], colors: [], stock: 0, hygiene: false, sold: 0, hidden: true }); saveDraft(); adminTab = 'products'; render(); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.act === 'cgov') { cartGov = t.value; if (location.hash === '#checkout') document.getElementById('sum').innerHTML = summaryHTML(quote(cartGov, cart.coupon)); else render(); return; }
+  if (!t.dataset.bind) return;
+  let val = t.type === 'checkbox' ? t.checked : t.value;
+  if ('num' in t.dataset) { val = val === '' ? null : Number(digits(val)); if (val !== null && !(val >= 0)) { t.style.borderColor = 'var(--err)'; return; } }
+  if ('list' in t.dataset) val = val.split(/[,،]/).map((s) => s.trim()).filter(Boolean);
+  if ('lines' in t.dataset) val = val.split('\n').map((s) => s.trim()).filter((s) => /^https:\/\//.test(s));
+  const lg = t.dataset.legal, le = document.getElementById('legalerr');
+  if (lg && ((lg === 'min14' && val < 14) || (lg === 'min30' && val < 30) || (lg === 'max7' && (val > 7 || val < 1)))) { if (le) le.textContent = 'لا يمكن الحفظ: القانون يتطلب 14 يومًا على الأقل للاستبدال، و30 يومًا للمنتجات المعيبة، ورد المبلغ خلال 7 أيام كحد أقصى.'; t.value = t.defaultValue; return; }
+  if (le) le.textContent = '';
+  t.style.borderColor = '';
+  setPath(t.dataset.bind, val);
+  saveDraft();
+});
+document.addEventListener('submit', (e) => {
+  const f = e.target, d = Object.fromEntries(new FormData(f));
+  e.preventDefault();
+  if (f.id === 'filters') { Object.assign(shopState, { q: d.q, sort: d.sort, size: d.size, min: d.min, max: d.max }); render(); }
+  else if (f.id === 'hsearch') { shopState.q = d.q; location.hash === '#shop' ? render() : (location.hash = 'shop'); }
+  else if (f.id === 'couponf') { cart.coupon = String(d.code || '').trim().toUpperCase(); saveCart(); render(); }
+  else if (f.id === 'checkoutf') placeOrder(f, d);
+  else if (f.id === 'trackf') { if (!d.num) return; window.open(wa(`مرحبًا، أريد الاستعلام عن حالة طلبي رقم ${d.num}\nرقم الموبايل: ${d.phone}`), '_blank'); }
+  else if (f.id === 'returnf') submitReturn(d);
+  else if (f.id === 'adminlogin') { if (d.pin === String(D.store.pin || '2468')) { adminOk = true; render(); } else document.getElementById('pinerr').textContent = 'الرقم السري غير صحيح'; }
+  else if (f.id === 'addret') { D.returnsLog.unshift({ id: 'R' + Date.now().toString().slice(-6), order: d.order, customer: d.customer, item: d.item, kind: d.kind, reason: d.reason, delivered: d.delivered, created: today(), status: 'new' }); saveDraft(); render(); }
+  else if (f.id === 'addord') { D.ordersLog.unshift({ num: d.num, customer: d.customer, total: d.total, status: 'new', eta: '' }); saveDraft(); render(); }
+});
+
+function placeOrder(f, d) {
+  f.querySelectorAll('[data-e]').forEach((x) => (x.textContent = ''));
+  const errs = {}, phone = normPhone(d.phone);
+  if (String(d.name || '').trim().length < 3) errs.name = 'اكتبي الاسم بالكامل';
+  if (!okPhone(phone)) errs.phone = 'اكتبي رقم موبايل مصري صحيح مكون من 11 رقمًا';
+  if (!d.gov) errs.gov = 'اختاري المحافظة';
+  if (String(d.city || '').trim().length < 2) errs.city = 'اكتبي المدينة أو المنطقة';
+  if (String(d.address || '').trim().length < 8) errs.address = 'اكتبي العنوان بالتفصيل (الشارع ورقم العمارة والدور)';
+  if (!d.agree) errs.agree = 'يُرجى الموافقة على سياسة الشحن والاستبدال';
+  for (const [k, m] of Object.entries(errs)) f.querySelector(`[data-e="${k}"]`).textContent = m;
+  if (Object.keys(errs).length) return f.querySelector(`[data-e="${Object.keys(errs)[0]}"]`).previousElementSibling?.focus?.();
+  const q = quote(d.gov, cart.coupon);
+  if (q.errors.length || !q.zone) return;
+  const num = '2M-' + Date.now().toString().slice(-6);
+  const msg = [`طلب جديد من موقع 2M COLLECTION`, `رقم الطلب: ${num}`, '', ...q.lines.map((l) => `• ${l.name} (${[l.size, l.color].filter(Boolean).join(' / ')}) × ${l.qty} = ${money(l.total)}`), '', `المجموع: ${money(q.subtotal)}`, ...(q.discount ? [`الخصم (${q.coupon.code}): − ${money(q.discount)}`] : []), `الشحن إلى ${q.zone.g}: ${q.shipping ? money(q.shipping) : 'مجاني'}`, `الإجمالي: ${money(q.total)}`, `الدفع: عند الاستلام`, '', `الاسم: ${d.name.trim()}`, `الموبايل: ${phone}${d.alt ? ' / ' + normPhone(d.alt) : ''}`, `العنوان: ${d.gov}، ${d.city.trim()}، ${d.address.trim()}`, ...(d.notes ? [`ملاحظات: ${d.notes}`] : []), '', `أوافق على سياسة الشحن وسياسة الاستبدال والاسترجاع.`].join('\n');
+  lastOrder = { num, msg, first: d.name.trim().split(' ')[0], gov: q.zone.g, min: q.zone.min, max: q.zone.max };
+  track('Purchase', q.total);
+  window.open(wa(msg), '_blank');
+  cart = { items: [], coupon: '' }; saveCart();
+  location.hash = 'done';
+}
+
+function submitReturn(d) {
+  const box = document.getElementById('rmsg'), err = (m) => (box.innerHTML = `<p class="note err">${esc(m)}</p>`);
+  if (!d.num || !okPhone(normPhone(d.phone))) return err('اكتبي رقم الطلب ورقم موبايل صحيح.');
+  if (!d.date) return err('اختاري تاريخ استلام الطلب.');
+  if (!d.item) return err('اكتبي المنتج المطلوب استبداله أو استرجاعه.');
+  if (!d.reason) return err('اختاري السبب.');
+  const fault = STORE_FAULT.includes(d.reason);
+  const days = Math.floor((new Date(today()) - new Date(d.date)) / 864e5);
+  const lim = fault ? D.returns.defect_days : D.returns.return_days;
+  if (days > lim) return err(fault ? `مرّ ${days} يومًا على الاستلام، ومدة المنتجات المعيبة أو غير المطابقة ${lim} يومًا. تواصلي معنا على ${D.store.phone} وسنراجع حالتك.` : `مرّ ${days} يومًا على الاستلام، ومدة الاستبدال والاسترجاع ${lim} يومًا. إن كان بالمنتج عيب أو خطأ، اختاري السبب المناسب.`);
+  if (d.hygiene && d.opened && !fault) return err('منتجات النظافة الشخصية (اللانجيري والملابس الداخلية) لا تُستبدل أو تُسترجع بعد فتح التغليف، إلا في حالة عيب تصنيع أو خطأ في الطلب.');
+  const msg = [`طلب ${rf.kind === 'exchange' ? 'استبدال' : 'استرجاع'} من موقع 2M COLLECTION`, `رقم الطلب: ${d.num}`, `الموبايل: ${normPhone(d.phone)}`, `تاريخ الاستلام: ${d.date} (منذ ${days} يوم)`, `المنتج: ${d.item}`, `السبب: ${REASON[d.reason]}`, ...(d.hygiene ? [`منتج نظافة شخصية، التغليف: ${d.opened ? 'مفتوح' : 'مغلق'}`] : []), ...(d.wish ? [`المطلوب بدلًا منه: ${d.wish}`] : []), ...(d.desc ? [`تفاصيل: ${d.desc}`] : []), ...(fault ? ['(سأرسل صور المنتج في هذه المحادثة)'] : [])].join('\n');
+  box.innerHTML = `<div class="note ok"><p style="margin:0">طلبك مستوفٍ للشروط. ${fault ? 'بما أن السبب عيب أو خطأ منسوب للمتجر، يتحمل المتجر تكاليف الشحن. ' : ''}تم فتح واتساب برسالة الطلب، وإن لم يُفتح <a target="_blank" rel="noopener" href="${wa(msg)}">اضغطي هنا</a>.</p></div>`;
+  window.open(wa(msg), '_blank');
+}
+
+function track(ev, value) { try { window.fbq && fbq('track', ev, value ? { value, currency: 'EGP' } : {}); window.gtag && gtag('event', { AddToCart: 'add_to_cart', Purchase: 'purchase' }[ev], value ? { value, currency: 'EGP' } : {}); } catch {} }
+
+function exportFile() {
+  const json = JSON.stringify(D).replace(/</g, '\\u003c');
+  const html = SRC.replace(/(<script id="store-data" type="application\/json">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b);
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => alertBox('تم تنزيل index.html المحدث. ارفعيه مكان الملف القديم على الاستضافة لتظهر التعديلات للعميلات.'), 300);
+  } catch { alertBox('تعذر التنزيل من هنا. افتحي الملف من جهازك أو من الاستضافة وحاولي مرة أخرى.'); }
+}
+function alertBox(m) { const n = document.querySelector('#app .note'); if (n) n.textContent = m; }
+
+render();
+}
+
+</script>
+</body>
+</html>
