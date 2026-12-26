@@ -118,7 +118,7 @@ function shell(body) {
   <dialog id="menu" aria-label="${t('menu')}"><button class="ic" data-act="closemenu" aria-label="${t('close')}">${icon.x}</button><ul class="big">${DB.top.map((c) => { const sub = DB.categories.filter((x) => x.parent_id === c.id); return `<li><a href="${href('c/' + c.slug)}">${esc(L(c, 'name'))}</a>${sub.length ? `<ul>${sub.map((x) => `<li><a href="${href('c/' + x.slug)}">${esc(L(x, 'name'))}</a></li>`).join('')}</ul>` : ''}</li>`; }).join('')}</ul>
     <ul>${hasOffers ? `<li><a href="${href('offers')}">${t('offers')}</a></li>` : ''}<li><a href="${href('wishlist')}">${t('wishlist')}</a></li><li><a href="${href('track')}">${t('track')}</a></li><li><a href="${href('contact')}">${t('contact')}</a></li></ul></dialog>
   <main id="main" tabindex="-1">${body}</main>
-  <footer><div class="wrap foot"><div class="fbrand">${logo(112)}<p>${esc(L(S.brand, 'tagline'))}</p></div>
+  <footer><div class="wrap foot"><div class="fbrand"><span class="fname" dir="ltr">${esc(L(S.brand, 'name') || '2M COLLECTION')}</span><p>${esc(L(S.brand, 'tagline'))}</p></div>
     <div><h2>${t('shop')}</h2><ul>${nav}</ul></div>
     <div><h2>${t('help')}</h2><ul><li><a href="${href('track')}">${t('track')}</a></li><li><a href="${href('contact')}">${t('contact')}</a></li>${DB.pages.map((p) => `<li><a href="${href('page/' + p.slug)}">${esc(L(p, 'title'))}</a></li>`).join('')}</ul></div>
     <div><h2>${t('contact')}</h2><ul>${co.phone ? `<li><a dir="ltr" href="tel:${esc(digits(co.phone).replace(/[^\d+]/g, ''))}">${esc(co.phone)}</a></li>` : ''}${L(co, 'address') ? `<li>${esc(L(co, 'address'))}</li>` : ''}${L(co, 'hours') ? `<li>${esc(L(co, 'hours'))}</li>` : ''}${soc ? `<li class="soc">${soc}</li>` : ''}</ul></div>
