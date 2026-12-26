@@ -492,9 +492,11 @@ async function boot() {
   parse();
   const want = store.get('2m_lang', null);
   if (want === 'en' && lang === 'ar') { history.replaceState({}, '', BASE + 'en/' + location.pathname.slice(BASE.length).replace(/index\.html$/, '') + location.search + location.hash); parse(); }
-  const was = $('#app').innerHTML;
-  if (!was.trim() || was.includes('<!--content-->')) $('#app').innerHTML = '<div class="boot"><img src="assets/img/logo-160.webp" width="96" height="96" alt="2M COLLECTION"></div>';
-  try { await load(); } catch (e) { console.error(e); $('#app').innerHTML = `<div class="boot"><img src="assets/img/logo-160.webp" width="96" height="96" alt=""><p>${t('load_error')}</p><button class="btn" data-act="reload">${t('retry')}</button></div>`; return; }
+  const was = $('#app').innerHTML, mark = safeUrl(store.get('2m_logo', '')) || 'assets/img/logo-160.webp';
+  if (!was.trim() || was.includes('<!--content-->')) $('#app').innerHTML = `<div class="boot"><img src="${esc(mark)}" width="96" height="96" alt=""></div>`;
+  try { await load(); } catch (e) { console.error(e); $('#app').innerHTML = `<div class="boot"><img src="${esc(mark)}" width="96" height="96" alt=""><p>${t('load_error')}</p><button class="btn" data-act="reload">${t('retry')}</button></div>`; return; }
+  const own = safeUrl(S.brand?.logo_url); store.set('2m_logo', own || '');
+  if (own) $$('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach((l) => { l.href = own; });
   render(); track('PageView');
 }
 boot();

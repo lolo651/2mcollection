@@ -335,8 +335,8 @@ function login(msg = '') { me = null; $('#app').innerHTML = `<div class="login">
 async function start() {
   const { data } = await sb.auth.getUser(); if (!data?.user) return login();
   if (!(await sb.from('admin_users').select('user_id').maybeSingle()).data) { await sb.auth.signOut(); return login('هذا الحساب ليس له صلاحية الإدارة.'); }
-  me = data.user;
-  $('#app').innerHTML = `<div class="mbar"><span>لوحة التحكم</span><button data-act="menu">القائمة</button></div><div class="lay"><nav class="side" aria-label="القائمة"><div class="b"><img src="../assets/img/logo-160.webp" width="48" height="48" alt="">2M COLLECTION</div>${NAV.map((n) => n ? `<a href="#${n[0]}">${n[1]}${n[0] === 'orders' ? '<i id="rv" hidden></i>' : ''}</a>` : '<hr>').join('')}<hr><a href="../" target="_blank">فتح الموقع</a><button data-act="logout">تسجيل الخروج</button></nav><main></main></div>`;
+  me = data.user; const br = await setting('brand').catch(() => ({}));
+  $('#app').innerHTML = `<div class="mbar"><span>لوحة التحكم</span><button data-act="menu">القائمة</button></div><div class="lay"><nav class="side" aria-label="القائمة"><div class="b"><img src="${esc(br.logo_url || '../assets/img/logo-160.webp')}" width="48" height="48" alt="">${esc(br.name_ar || '2M COLLECTION')}</div>${NAV.map((n) => n ? `<a href="#${n[0]}">${n[1]}${n[0] === 'orders' ? '<i id="rv" hidden></i>' : ''}</a>` : '<hr>').join('')}<hr><a href="../" target="_blank">فتح الموقع</a><button data-act="logout">تسجيل الخروج</button></nav><main></main></div>`;
   render(true);
 }
 if (!cfg.supabaseUrl) $('#app').innerHTML = '<div class="login"><p>لم يتم ربط قاعدة البيانات بعد (ملف config.js).</p></div>';
