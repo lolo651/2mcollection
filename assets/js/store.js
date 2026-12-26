@@ -22,6 +22,7 @@ const digits = (s) => String(s ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦
 const href = (p = '') => BASE + (lang === 'en' ? 'en/' : '') + p.replace(/^\//, '');
 const siteUrl = (p = '') => new URL(href(p), location.origin).href;
 const safeUrl = (u) => { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+const pic = (u) => /^assets\/[\w./-]+$/.test(u || '') && !u.includes('..') ? u : safeUrl(u); // صور الموقع المرفقة أو روابط الصور المرفوعة
 const link = (u) => { u = String(u || '').trim(); return !u ? '' : safeUrl(u) || (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(u) ? '' : href(u)); };
 const waNum = () => { const d = digits(S.social?.whatsapp).replace(/\D/g, ''); return /^01\d{9}$/.test(d) ? '2' + d : d; };
 const wa = (text) => `https://wa.me/${waNum()}?text=${encodeURIComponent(text)}`;
@@ -105,12 +106,12 @@ function shell(body) {
   const n = cart.reduce((a, i) => a + i.qty, 0), so = S.social || {}, co = S.company || {};
   const soc = [['facebook', 'Facebook'], ['instagram', 'Instagram']].filter(([k]) => safeUrl(so[k])).map(([k, l]) => `<a href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${l}</a>`).join('');
   const an = S.announcement?.visible && L(S.announcement, 'text');
-  const other = `<a class="lang" href="${esc(otherLang())}" data-lang lang="${lang === 'ar' ? 'en' : 'ar'}">${lang === 'ar' ? 'English' : 'العربية'}</a>`;
+  const other = `<a class="lang" href="${esc(otherLang())}" data-lang lang="${lang === 'ar' ? 'en' : 'ar'}"><span class="full">${lang === 'ar' ? 'English' : 'العربية'}</span><span class="abbr" aria-hidden="true">${lang === 'ar' ? 'EN' : 'ع'}</span></a>`;
   return `<a class="skip" href="${esc(location.pathname)}#main">${t('skip')}</a>
   ${an ? `<p class="announce">${esc(an)}</p>` : ''}
   <header class="top"><div class="bar wrap">
     <button class="ic only-m" data-act="menu" aria-label="${t('menu')}" aria-expanded="false">${icon.menu}</button>
-    <a class="brand" href="${href()}">${logo(56)}<span dir="ltr">${esc(L(S.brand, 'name') || '2M COLLECTION')}</span></a>
+    <a class="brand" href="${href()}">${logo(64)}<span dir="ltr">${esc(L(S.brand, 'name') || '2M COLLECTION')}</span></a>
     <nav class="main" aria-label="${t('shop')}"><ul>${nav}${hasOffers ? `<li><a href="${href('offers')}">${t('offers')}</a></li>` : ''}</ul></nav>
     <div class="tools">${other}<a class="ic" href="${href('search')}" aria-label="${t('search')}">${icon.search}</a><a class="ic wide" href="${href('wishlist')}" aria-label="${t('wishlist')}">${icon.heart}</a><a class="ic" href="${href('cart')}" aria-label="${t('cart')}">${icon.bag}<span class="count" ${n ? '' : 'hidden'}>${n}</span></a></div>
   </div></header>
@@ -137,23 +138,23 @@ V.home = () => DB.home.map((s) => {
   if (s.type === 'hero') return hero();
   if (s.type === 'categories') return `<section class="wrap sec">${head(ttl)}${lead}<div class="cats">${DB.top.map((c, i) => {
     const kids = DB.categories.filter((x) => x.parent_id === c.id);
-    return `<div class="cat${i === 0 ? ' first' : ''}${c.image_url ? ' has' : ''}">${c.image_url ? `<img src="${esc(safeUrl(c.image_url))}" alt="" loading="lazy">` : ''}<div><h3><a href="${href('c/' + c.slug)}">${esc(L(c, 'name'))}</a></h3>${i === 0 && kids.length ? `<ul>${kids.map((k) => `<li><a href="${href('c/' + k.slug)}">${esc(L(k, 'name'))}</a></li>`).join('')}</ul>` : ''}</div></div>`; }).join('')}</div></section>`;
+    return `<div class="cat${i === 0 ? ' first' : ''}${c.image_url ? ' has' : ''}">${c.image_url ? `<img src="${esc(pic(c.image_url))}" alt="" loading="lazy">` : ''}<div><h3><a href="${href('c/' + c.slug)}">${esc(L(c, 'name'))}</a></h3>${i === 0 && kids.length ? `<ul>${kids.map((k) => `<li><a href="${href('c/' + k.slug)}">${esc(L(k, 'name'))}</a></li>`).join('')}</ul>` : ''}</div></div>`; }).join('')}</div></section>`;
   if (s.type === 'new_arrivals') return DB.products.length ? `<section class="wrap sec">${head(ttl, href('shop'))}${lead}${grid(DB.products.slice(0, 8))}</section>` : '';
   if (s.type === 'best_sellers') { const l = DB.best.map((i) => DB.byId.get(i)).filter(Boolean); return l.length ? `<section class="wrap sec">${head(ttl)}${lead}${grid(l)}</section>` : ''; }
   if (s.type === 'offers') { const l = DB.products.filter((p) => p.onSale); return l.length ? `<section class="wrap sec">${head(ttl, href('offers'))}${lead}${grid(l.slice(0, 4))}</section>` : ''; }
   if (s.type === 'collections') {
     const f = DB.products.filter((p) => p.featured).slice(0, 4);
-    return DB.collections.length || f.length ? `<section class="wrap sec">${head(ttl)}${lead}${DB.collections.length ? `<div class="cols">${DB.collections.map((c) => `<a class="col${c.image_url ? ' has' : ''}" href="${href('collection/' + c.slug)}">${c.image_url ? `<img src="${esc(safeUrl(c.image_url))}" alt="" loading="lazy">` : ''}<span><strong>${esc(L(c, 'name'))}</strong>${esc(L(c, 'text'))}</span></a>`).join('')}</div>` : ''}${f.length ? grid(f) : ''}</section>` : '';
+    return DB.collections.length || f.length ? `<section class="wrap sec">${head(ttl)}${lead}${DB.collections.length ? `<div class="cols">${DB.collections.map((c) => `<a class="col${c.image_url ? ' has' : ''}" href="${href('collection/' + c.slug)}">${c.image_url ? `<img src="${esc(pic(c.image_url))}" alt="" loading="lazy">` : ''}<span><strong>${esc(L(c, 'name'))}</strong>${esc(L(c, 'text'))}</span></a>`).join('')}</div>` : ''}${f.length ? grid(f) : ''}</section>` : '';
   }
-  if (s.type === 'about') return `<section class="about${s.image_url ? ' has' : ''}"><div class="wrap">${s.image_url ? `<img src="${esc(safeUrl(s.image_url))}" alt="" loading="lazy">` : ''}<div><h2>${esc(ttl)}</h2>${richText(sub)}${DB.pages.some((p) => p.slug === 'about') ? `<a class="btn line" href="${href('page/about')}">${esc(L(DB.pages.find((p) => p.slug === 'about'), 'title'))}</a>` : ''}</div></div></section>`;
+  if (s.type === 'about') return `<section class="about${s.image_url ? ' has' : ''}"><div class="wrap">${s.image_url ? `<img src="${esc(pic(s.image_url))}" alt="" loading="lazy">` : ''}<div><h2>${esc(ttl)}</h2>${richText(sub)}${DB.pages.some((p) => p.slug === 'about') ? `<a class="btn line" href="${href('page/about')}">${esc(L(DB.pages.find((p) => p.slug === 'about'), 'title'))}</a>` : ''}</div></div></section>`;
   if (s.type === 'info') { const sh = S.shipping || {}; return `<section class="wrap sec">${head(ttl)}${lead}<ul class="info"><li>${t('info_ship')}</li>${sh.free_enabled && +sh.free_threshold && !sh.free_zones?.length ? `<li>${t('info_free', { p: money(+sh.free_threshold) })}</li>` : ''}<li>${t('info_pay')}</li><li>${t('info_wholesale')}</li></ul></section>`; }
   if (s.type === 'social') { const so = S.social || {}, l = ['facebook', 'instagram'].filter((k) => safeUrl(so[k])); return l.length ? `<section class="wrap sec social">${head(ttl)}${lead}<p>${l.map((k) => `<a class="btn line" href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${k === 'facebook' ? 'Facebook' : 'Instagram'}</a>`).join(' ')}</p></section>` : ''; }
   return '';
 }).join('');
 function hero() {
   const b = DB.banners; if (!b.length) return '';
-  return `<section class="hero" aria-roledescription="carousel">${b.map((x, i) => `<div class="slide${x.image_url ? ' has' : ''}${i ? '' : ' on'}" ${i ? 'inert' : ''}>${x.image_url ? `<picture>${x.mobile_image_url ? `<source media="(max-width:700px)" srcset="${esc(safeUrl(x.mobile_image_url))}">` : ''}<img src="${esc(safeUrl(x.image_url))}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>` : `<div class="emblem">${logo(560)}</div>`}
-    <div class="wrap"><div class="say">${L(x, 'title') ? `<${i ? 'h2' : 'h1'}>${esc(L(x, 'title'))}</${i ? 'h2' : 'h1'}>` : ''}${L(x, 'text') ? `<p>${esc(L(x, 'text'))}</p>` : ''}${L(x, 'button') && link(x.link) ? `<a class="btn gold" href="${esc(link(x.link))}">${esc(L(x, 'button'))}</a>` : ''}</div></div></div>`).join('')}
+  return `<section class="hero"${b.length > 1 ? ' aria-roledescription="carousel"' : ''}>${b.map((x, i) => `<div class="slide${x.image_url ? ' has' : ''}${i ? '' : ' on'}" ${i ? 'inert' : ''}>${x.image_url ? `<picture>${x.mobile_image_url ? `<source media="(max-width:700px)" srcset="${esc(pic(x.mobile_image_url))}">` : ''}<img src="${esc(pic(x.image_url))}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>` : ''}
+    <div class="wrap"><div class="say">${L(x, 'title') ? `<${i ? 'h2' : 'h1'}>${esc(L(x, 'title'))}</${i ? 'h2' : 'h1'}>` : ''}${L(x, 'text') ? `<p>${esc(L(x, 'text'))}</p>` : ''}${L(x, 'button') && link(x.link) ? `<a class="btn" href="${esc(link(x.link))}">${esc(L(x, 'button'))}</a>` : ''}</div></div></div>`).join('')}
     ${b.length > 1 ? `<div class="dots">${b.map((_, i) => `<button data-slide="${i}" aria-label="${i + 1}" aria-current="${!i}"></button>`).join('')}</div>` : ''}</section>`;
 }
 
@@ -483,6 +484,7 @@ addEventListener('submit', async (e) => {
     b.disabled = false;
   }
 });
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 320), { passive: true });
 addEventListener('popstate', () => { if (DB) nav(true); });
 
 async function boot() {

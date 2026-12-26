@@ -47,7 +47,7 @@ await writeFile(join(out, '.nojekyll'), '');
 const map = [];
 async function page(path, make, { index = true, lastmod } = {}) {
   for (const l of ['ar', 'en']) {
-    const m = make(l), desc = String(m.desc || L(S.seo, 'desc', l)).replace(/\s+/g, ' ').trim().slice(0, 160), img = m.image || S.seo?.image_url || site + 'assets/img/share.jpg';
+    const m = make(l), desc = String(m.desc || L(S.seo, 'desc', l)).replace(/\s+/g, ' ').trim().slice(0, 160), img = (m.image && new URL(m.image, site).href) || S.seo?.image_url || site + 'assets/img/share.jpg';
     const seo = [`<title>${esc(m.title)}</title>`, `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url(l, path)}">`, ...['ar', 'en'].map((x) => `<link rel="alternate" hreflang="${x}" href="${url(x, path)}">`),
       ...Object.entries({ title: m.title, description: desc, image: img, url: url(l, path), type: m.type || 'website', site_name: brand(l), locale: l === 'en' ? 'en_US' : 'ar_EG' }).map(([k, v]) => `<meta property="og:${k}" content="${esc(v)}">`), '<meta name="twitter:card" content="summary_large_image">',
       ...(index ? [] : ['<meta name="robots" content="noindex">']), ...(S.seo?.google_verification ? [`<meta name="google-site-verification" content="${esc(S.seo.google_verification)}">`] : []), ...(m.ld || []).map(ld)].join('\n');

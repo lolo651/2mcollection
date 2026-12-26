@@ -702,11 +702,12 @@ insert into public.home_sections(type, title_ar, title_en, text_ar, text_en, sor
  ('info','الشحن والدفع','Shipping and payment','','',8),
  ('social','تابعونا','Follow us','','',9);
 
-insert into public.banners(title_ar, title_en, text_ar, text_en, button_ar, button_en, link, sort) values
- ('أناقتك تبدأ من التفاصيل','Elegance is in the details.','إكسسوارات نسائية مختارة، قطاعي وجملة.','Selected women''s accessories, retail and wholesale.','تسوق الإكسسوارات','Shop accessories','/c/accessories',1);
+insert into public.banners(title_ar, title_en, text_ar, text_en, button_ar, button_en, link, image_url, mobile_image_url, sort) values
+ ('أناقتك تبدأ من التفاصيل','Elegance is in the details.','إكسسوارات نسائية مختارة، قطاعي وجملة.','Selected women''s accessories, retail and wholesale.','تسوق الإكسسوارات','Shop accessories','/c/accessories','assets/img/hero.webp','assets/img/hero-mobile.webp',1);
 
 insert into public.categories(slug, name_ar, name_en, sort) values
  ('accessories','الإكسسوارات النسائية','Women''s accessories',1),('bags','الشنط','Bags',2),('scarves','الإيشاربات','Scarves',3),('lingerie','اللانجيري','Lingerie',4);
+update public.categories set image_url = 'assets/img/accessories.webp' where slug = 'accessories';
 insert into public.categories(parent_id, slug, name_ar, name_en, sort)
  select c.id, x.* from public.categories c, (values
  ('rings','خواتم','Rings',1),('necklaces','سلاسل وكوليهات','Necklaces',2),('bracelets','أساور وغوايش','Bracelets and bangles',3),
