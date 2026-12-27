@@ -170,7 +170,7 @@ const ROW = {
 };
 P.categories = async () => {
   state.cats = null; const cs = catTree(await cats()), tops = cs.filter((c) => !c.parent_id);
-  const f = (c) => nameSlug(c) + SEL('تابع لقسم', 'parent_id', c.parent_id, [['', 'قسم رئيسي'], ...tops.filter((t) => t.id !== c.id).map((t) => [t.id, t.name_ar])]) + C('ظاهر في الموقع', 'visible', c.visible ?? true) + `<div class="span">${IMG('صورة القسم', 'image_url', c.image_url)}</div>`;
+  const f = (c) => nameSlug(c) + SEL('تابع لقسم', 'parent_id', c.parent_id, [['', 'قسم رئيسي'], ...tops.filter((t) => t.id !== c.id).map((t) => [t.id, t.name_ar])]) + C('ظاهر في الموقع', 'visible', c.visible ?? true) + `<div class="span">${IMG('صورة القسم في الصفحة الرئيسية (1200 بكسل أو أكثر، والمنتج في منتصف الصورة. الأفضل صورة مربعة، وعريضة 16:9 للقسم الأخير)', 'image_url', c.image_url)}</div>`;
   return head('الأقسام', '<button class="btn" data-add="categories">إضافة قسم</button>') + `<section class="card">${adding('categories') ? rowForm('categories', {}, 'قسم جديد', f({ sort: cs.length + 1 })) : ''}${cs.map((c) => rowForm('categories', c, `${c.parent_id ? '<span class="muted">—</span> ' : ''}${esc(c.name_ar)}${c.visible ? '' : ' ' + badge('', 'مخفي')}`, f(c))).join('')}</section>`;
 };
 P.collections = async () => {

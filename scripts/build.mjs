@@ -37,12 +37,25 @@ const brand = (l) => L(S.brand, 'name', l) || '2M COLLECTION';
 const url = (l, p) => site + (l === 'en' ? 'en/' : '') + p + (p ? '/' : '');
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const list = (l, ps) => `<ul>${ps.map((p) => `<li><a href="${url(l, 'p/' + p.slug)}">${esc(L(p, 'name', l))}</a> ${price(p)} ${l === 'en' ? 'EGP' : 'ج.م'}</li>`).join('')}</ul>`;
+const plain = (s) => s.replace(/^(##|-)\s+/gm, '');
 const tpl = await readFile(join(root, 'index.html'), 'utf8');
 
 await rm(out, { recursive: true, force: true }); await mkdir(out);
 for (const d of ['assets', 'admin']) await cp(join(root, d), join(out, d), { recursive: true });
 await writeFile(join(out, 'config.js'), `window.STORE_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`);
-await writeFile(join(out, '.nojekyll'), '');
+/* ترويسات الحماية والتخزين المؤقت (Cloudflare Pages وNetlify يقرآن هذا الملف) */
+await writeFile(join(out, '_headers'), `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/admin/*
+  X-Robots-Tag: noindex
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/img/*
+  Cache-Control: public, max-age=604800
+`);
 
 const map = [];
 async function page(path, make, { index = true, lastmod } = {}) {
@@ -75,7 +88,7 @@ for (const p of products) await page('p/' + p.slug, (l) => {
     body: `<h1>${esc(n)}</h1>${im[0] ? `<img src="${esc(im[0])}" alt="${esc(n)}" width="400">` : ''}<p>${price(p)} ${l === 'en' ? 'EGP' : 'ج.م'}</p><p>${esc(d)}</p>` };
 }, { lastmod: p.updated_at.slice(0, 10) });
 for (const c of cols) await page('collection/' + c.slug, (l) => ({ title: `${L(c, 'name', l)} | ${brand(l)}`, desc: L(c, 'text', l), image: c.image_url, body: `<h1>${esc(L(c, 'name', l))}</h1>${list(l, products.filter((p) => c.items.some((i) => i.product_id === p.id)))}` }));
-for (const g of pages) await page('page/' + g.slug, (l) => ({ title: `${L(g, 'title', l)} | ${brand(l)}`, desc: L(g, 'body', l), body: `<h1>${esc(L(g, 'title', l))}</h1><p>${esc(L(g, 'body', l))}</p>` }), { lastmod: g.updated_at.slice(0, 10) });
+for (const g of pages) await page('page/' + g.slug, (l) => ({ title: `${L(g, 'title', l)} | ${brand(l)}`, desc: plain(L(g, 'body', l)), body: `<h1>${esc(L(g, 'title', l))}</h1><p>${esc(plain(L(g, 'body', l)))}</p>` }), { lastmod: g.updated_at.slice(0, 10) });
 await page('contact', (l) => { const n = l === 'en' ? 'Contact us' : 'تواصل معنا'; return { title: `${n} | ${brand(l)}`, body: `<h1>${n}</h1>` }; });
 
 for (const [k, ar, en] of [['offers', 'العروض', 'Offers'], ['search', 'بحث', 'Search'], ['cart', 'السلة', 'Cart'], ['checkout', 'إتمام الطلب', 'Checkout'], ['order', 'حالة الطلب', 'Order status'], ['track', 'متابعة الطلب', 'Track order'], ['wishlist', 'المفضلة', 'Wishlist']])

@@ -28,7 +28,7 @@ export const TEXTS = {
   payment: ['طريقة الدفع', 'Payment method'], instapay: ['InstaPay', 'InstaPay'], vodafone_cash: ['Vodafone Cash', 'Vodafone Cash'],
   pay_hint: ['تظهر بيانات التحويل بعد تسجيل الطلب مباشرة.', 'Transfer details appear right after the order is placed.'],
   no_payment: ['الطلب من الموقع غير متاح حاليًا لأن بيانات الدفع لم تُضف بعد. يرجى التواصل معنا.', 'Ordering is not available yet because payment details have not been added. Please contact us.'],
-  place_order: ['تأكيد الطلب', 'Place order'], placing: ['جارٍ تسجيل الطلب', 'Placing order'], unavailable_zone: ['غير متاح حاليًا', 'not available yet'],
+  agree: ['تأكيد الطلب يعني الموافقة على:', 'By placing your order you accept our:'], place_order: ['تأكيد الطلب', 'Place order'], placing: ['جارٍ تسجيل الطلب', 'Placing order'], unavailable_zone: ['غير متاح حاليًا', 'not available yet'],
   order_done: ['تم تسجيل الطلب', 'Order placed'], order_no: ['رقم الطلب', 'Order number'], order_status: ['حالة الطلب', 'Order status'], order_items: ['المنتجات المطلوبة', 'Items'],
   pay_title: ['تحويل المبلغ', 'Transfer the amount'], pay_amount: ['المبلغ المطلوب', 'Amount due'], pay_to: ['التحويل إلى', 'Transfer to'], account_name: ['باسم', 'Account name'], open_link: ['فتح رابط الدفع', 'Open payment link'],
   receipt: ['صورة إيصال التحويل', 'Transfer receipt image'], receipt_hint: ['صورة JPG أو PNG أو WebP. تُحفظ بشكل خاص ولا يراها غير إدارة المتجر.', 'JPG, PNG or WebP. Stored privately and seen only by the store team.'],

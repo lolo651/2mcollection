@@ -1,5 +1,5 @@
 -- =====================================================================
---  2M COLLECTION — تحديث 1: قسما الساعات النسائية والنظارات الشمسية، وعلامة «الأكثر مبيعًا»
+--  2M COLLECTION — تحديث 1: قسما الساعات النسائية والنظارات الشمسية، وعلامة «الأكثر مبيعًا»، ونصوص السياسات
 --  يُشغَّل على مشروع 2m-collection بعد setup.sql: SQL Editor > Run
 --  لا يحذف أي بيانات، ولا يغيّر الأسماء التي عُدّلت من لوحة التحكم، وتكراره لا يضر.
 --  قاعدة جديدة من setup.sql الحالي لا تحتاج هذا الملف.
@@ -24,6 +24,188 @@ update public.settings set value = value
   || case when value->>'desc_ar' = 'إكسسوارات نسائية وشنط وإيشاربات ولانجيري، قطاعي وجملة، مع الشحن لمحافظات مصر.' then '{"desc_ar":"إكسسوارات نسائية وشنط وساعات ونظارات شمسية وإيشاربات ولانجيري، قطاعي وجملة، مع الشحن لمحافظات مصر."}'::jsonb else '{}'::jsonb end
   || case when value->>'desc_en' = 'Women''s accessories, bags, scarves and lingerie, retail and wholesale, shipped across Egypt.' then '{"desc_en":"Women''s accessories, handbags, watches, sunglasses, scarves and lingerie, retail and wholesale, shipped across Egypt."}'::jsonb else '{}'::jsonb end
   where key = 'seo';
+
+-- نصوص السياسات (تُعدّل من لوحة التحكم > الصفحات والسياسات). لا تُستبدل صفحة كُتب فيها نص من قبل
+update public.pages set body_ar = $t$نشحن إلى جميع محافظات مصر المتاحة في صفحة إتمام الطلب، وتظهر تكلفة الشحن قبل تأكيد الشراء.
+
+## مناطق التوصيل وتكلفته
+- تختلف تكلفة الشحن حسب المحافظة، وتظهر في ملخص الطلب بعد اختيار المحافظة وقبل التأكيد.
+- المحافظة التي لا يظهر لها سعر غير متاحة للتوصيل حاليًا.
+- عند وجود عرض شحن مجاني، تُطبق شروطه المعلنة تلقائيًا على الطلب.
+
+## تجهيز الطلب ومدة التوصيل
+- يبدأ تجهيز الطلب بعد مراجعة التحويل وتأكيد وصوله.
+- تختلف مدة التوصيل حسب المحافظة والعنوان. المدد المكتوبة في الجدول أسفل الصفحة تقديرية.
+- عند حدوث تأخير أو تغيير في الموعد، نتواصل على رقم الهاتف المسجل في الطلب.
+- إذا تأخر التسليم عن الموعد المتفق عليه، أو لم يتم خلال 30 يومًا عند عدم تحديد موعد، يمكن إلغاء الطلب واسترداد المبلغ دون أي تكلفة.
+
+## متابعة الطلب
+- يمكن معرفة حالة الطلب من صفحة «متابعة الطلب» برقم الطلب ورقم الهاتف.
+
+## استلام الطلب
+- يُرجى التأكد من صحة رقم الهاتف والعنوان قبل تأكيد الطلب.
+- يُفضل فحص المنتجات عند الاستلام، والتواصل معنا عند وجود أي مشكلة.
+- فحص المنتج عند الاستلام لا يُسقط الحق في الاستبدال أو الاسترجاع.$t$, body_en = $t$We deliver to every Egyptian governorate available at checkout, and the shipping cost is shown before you confirm your order.
+
+## Delivery areas and cost
+- Shipping cost depends on the governorate. It appears in the order summary once you choose your governorate, before you confirm.
+- A governorate without a price is not available for delivery at the moment.
+- When a free shipping offer is running, its published conditions are applied to your order automatically.
+
+## Preparation and delivery time
+- We start preparing your order after we have checked your transfer and confirmed that it arrived.
+- Delivery time depends on the governorate and address. The times in the table below are estimates.
+- If there is a delay or a change, we contact you on the phone number in your order.
+- If delivery is later than the agreed date, or does not happen within 30 days when no date was agreed, you can cancel the order and get a refund at no cost.
+
+## Tracking
+- You can check your order on the Track order page with your order number and phone number.
+
+## Receiving your order
+- Please check that your phone number and address are correct before you confirm.
+- We recommend checking the products on delivery and contacting us if there is any problem.
+- Checking a product on delivery does not affect your right to exchange or return it.$t$, visible = true
+ where slug = 'shipping' and body_ar = '' and body_en = '';
+update public.pages set body_ar = $t$تطبق هذه السياسة وفقًا لقانون حماية المستهلك المصري رقم 181 لسنة 2018، ولا ينتقص أي بند فيها من الحقوق التي يكفلها القانون.
+
+## الاستبدال والاسترجاع خلال 14 يومًا
+- يمكن طلب الاستبدال أو الاسترجاع خلال 14 يومًا من تاريخ استلام الطلب، دون إبداء أسباب.
+- يكون المنتج بحالته الأصلية وغير مستخدم، ومعه التغليف والملحقات.
+- يُرجى تجهيز رقم الطلب أو إثبات الشراء.
+- عند الاسترجاع دون وجود عيب أو خطأ من المتجر، يتحمل العميل تكلفة شحن الإرجاع.
+
+## المنتجات المعيبة أو غير المطابقة
+- إذا وصل منتج به عيب، أو مختلف عن المطلوب أو عن وصفه في الموقع، يمكن استبداله أو استرجاعه خلال 30 يومًا من الاستلام.
+- في هذه الحالة يتحمل المتجر تكلفة الشحن كاملة.
+
+## منتجات لها شروط خاصة
+- اللانجيري والملابس الداخلية لا تُستبدل ولا تُسترجع بعد فتح تغليفها، حفاظًا على النظافة والصحة، إلا عند وجود عيب أو خطأ في الطلب.
+- المنتج الذي تلف بسبب سوء الاستخدام لا يُقبل استرجاعه.
+
+## طريقة تقديم الطلب
+- يُرجى التواصل معنا من صفحة «تواصل معنا» مع ذكر رقم الطلب والسبب.
+- عند وجود عيب أو خطأ، تساعد الصور الواضحة للمنتج في سرعة المراجعة.
+
+## استرداد المبلغ
+- يُرد المبلغ خلال 7 أيام بحد أقصى من تاريخ إعادة المنتج.
+- يكون الرد بنفس وسيلة الدفع، أو بوسيلة أخرى نتفق عليها مع العميل.$t$, body_en = $t$This policy follows the Egyptian Consumer Protection Law no. 181 of 2018. Nothing in it reduces the rights that the law gives you.
+
+## Exchanges and returns within 14 days
+- You can ask for an exchange or a return within 14 days of receiving your order, without giving a reason.
+- The product should be unused and in its original condition, with its packaging and accessories.
+- Please have your order number or proof of purchase ready.
+- If the return is not due to a defect or a mistake on our side, the customer pays the return shipping.
+
+## Defective or wrong products
+- If a product arrives with a defect, or differs from what you ordered or from its description, you can exchange or return it within 30 days of receiving it.
+- In this case the store pays the full shipping cost.
+
+## Products with special conditions
+- Lingerie and underwear cannot be exchanged or returned once the packaging is opened, for hygiene and health reasons, unless there is a defect or a mistake in the order.
+- Products damaged by misuse cannot be returned.
+
+## How to ask for a return
+- Please contact us through the Contact us page with your order number and the reason.
+- If there is a defect or a mistake, clear photos of the product help us review it faster.
+
+## Refunds
+- We refund the amount within 7 days at most of the product being returned.
+- The refund uses the same payment method, or another one that we agree on with you.$t$, visible = true
+ where slug = 'returns' and body_ar = '' and body_en = '';
+update public.pages set body_ar = $t$توضح هذه الصفحة البيانات التي نحتاجها لتنفيذ الطلب وكيف نستخدمها.
+
+## البيانات التي نجمعها
+- بيانات الطلب: الاسم ورقم الهاتف والمحافظة والمدينة والعنوان والملاحظات والمنتجات المطلوبة.
+- صورة إيصال التحويل عند رفعها.
+- عنوان الإنترنت (IP) لمدة قصيرة، للحماية من الطلبات الوهمية والاستخدام الضار.
+- لا نطلب بيانات البطاقات البنكية ولا كلمات المرور ولا رموز التحقق، ولا نحفظها.
+
+## كيف نستخدم البيانات
+- تجهيز الطلب ومراجعة الدفع والتوصيل والتواصل بخصوص الطلب.
+- تنفيذ الاستبدال والاسترجاع، وحفظ سجلات البيع.
+
+## من يطلع عليها
+- فريق إدارة المتجر، وشركة الشحن بالقدر اللازم للتوصيل.
+- تُحفظ البيانات لدى مزود استضافة قواعد البيانات الذي يعمل عليه الموقع، وصور الإيصالات محفوظة في مساحة خاصة غير متاحة للزوار.
+- لا نبيع البيانات لأي جهة.
+
+## ما يُحفظ على جهازك
+- السلة والمفضلة واللغة المختارة تُحفظ في المتصفح حتى يعمل الموقع بشكل صحيح.
+- قد نستخدم أداة قياس الإعلانات من Meta، ولا تعمل إلا بعد الموافقة عليها من الشريط الذي يظهر في الموقع.
+
+## حقوقك
+- يمكن طلب الاطلاع على بياناتك أو تصحيحها أو حذفها من صفحة «تواصل معنا». قد نحتفظ بسجلات البيع للمدة التي يتطلبها القانون.$t$, body_en = $t$This page explains the data we need to handle your order and how we use it.
+
+## Data we collect
+- Order details: name, phone number, governorate, city, address, notes and the products you order.
+- The transfer receipt image, if you upload one.
+- Your internet address (IP) for a short time, to protect the store from fake orders and abuse.
+- We do not ask for or store bank card details, passwords or verification codes.
+
+## How we use it
+- To prepare your order, check payment, deliver it and contact you about it.
+- To handle exchanges and returns, and to keep sales records.
+
+## Who can see it
+- The store's management team, and the shipping company as far as delivery needs it.
+- The data is kept with the database hosting provider that runs the site. Receipt images are in a private space that visitors cannot open.
+- We do not sell your data to anyone.
+
+## What is saved on your device
+- Your cart, wishlist and language are saved in your browser so that the site works properly.
+- We may use an advertising measurement tool from Meta. It runs only if you accept it in the notice shown on the site.
+
+## Your rights
+- You can ask to see, correct or delete your data through the Contact us page. We may keep sales records for as long as the law requires.$t$, visible = true
+ where slug = 'privacy' and body_ar = '' and body_en = '';
+update public.pages set body_ar = $t$تنظم هذه الشروط استخدام متجر 2M COLLECTION والشراء منه. تأكيد الطلب يعني الموافقة عليها، وعلى سياسات الشحن والاستبدال والخصوصية.
+
+## المنتجات والأسعار
+- الأسعار بالجنيه المصري، وتكلفة الشحن تُضاف في ملخص الطلب قبل التأكيد.
+- سعر الجملة يُطبق تلقائيًا عند الوصول إلى الحد الأدنى للكمية المكتوب في صفحة المنتج.
+- نحرص على دقة الصور والألوان، وقد يختلف اللون قليلًا حسب الشاشة.
+- العروض وأكواد الخصم سارية خلال مدتها وبشروطها المعلنة وحتى نفاد الكمية.
+
+## الطلب والدفع
+- يُحسب الإجمالي النهائي عند تأكيد الطلب، ويظهر رقم الطلب بعد تسجيله.
+- الدفع بالتحويل عن طريق وسائل الدفع الظاهرة في صفحة إتمام الطلب، ثم رفع صورة الإيصال.
+- لا يُعد الطلب مدفوعًا إلا بعد أن نتأكد من وصول التحويل.
+- إذا تعذر توفير منتج بعد الدفع، نتواصل لاختيار بديل أو رد المبلغ كاملًا.
+
+## إلغاء الطلب
+- يمكن طلب الإلغاء قبل الشحن من صفحة «تواصل معنا»، ويُرد أي مبلغ مدفوع.
+- بعد الاستلام تُطبق سياسة الاستبدال والاسترجاع.
+
+## استخدام الموقع
+- يُرجى كتابة بيانات صحيحة. يمكن أن نلغي الطلبات الوهمية أو التي تحتوي على بيانات غير صحيحة، مع رد أي مبلغ مدفوع.
+- صور الموقع ونصوصه وعلامة 2M COLLECTION لا تُستخدم تجاريًا دون إذن.
+
+## القانون المطبق
+- تخضع هذه الشروط للقوانين المصرية، ولا ينتقص أي بند فيها من حقوق المستهلك التي يكفلها القانون.$t$, body_en = $t$These terms cover using and buying from the 2M COLLECTION store. Confirming an order means that you accept them, along with the shipping, returns and privacy policies.
+
+## Products and prices
+- Prices are in Egyptian pounds. Shipping is added in the order summary before you confirm.
+- The wholesale price applies automatically when you reach the minimum quantity shown on the product page.
+- We take care to show accurate photos and colours, but a colour may look slightly different on your screen.
+- Offers and discount codes are valid for their published period and conditions, while stock lasts.
+
+## Orders and payment
+- The final total is calculated when you confirm, and your order number appears once the order is placed.
+- You pay by transfer using the payment methods shown at checkout, then upload a photo of the receipt.
+- An order counts as paid only after we have confirmed that the transfer arrived.
+- If we cannot supply a product after you have paid, we contact you to choose an alternative or give you a full refund.
+
+## Cancelling an order
+- You can ask to cancel before the order is shipped through the Contact us page, and any amount paid is refunded.
+- After delivery, the exchanges and returns policy applies.
+
+## Using the site
+- Please give correct details. We may cancel fake orders or orders with incorrect details, and refund any amount paid.
+- The site's photos, text and the 2M COLLECTION brand may not be used commercially without permission.
+
+## Governing law
+- Egyptian law applies to these terms. Nothing in them reduces the consumer rights that the law gives you.$t$, visible = true
+ where slug = 'terms' and body_ar = '' and body_en = '';
 
 create or replace function public.best_sellers(max_items int default 8) returns table(product_id uuid)
 language sql stable security definer set search_path = '' as $$
