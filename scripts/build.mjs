@@ -38,6 +38,12 @@ const url = (l, p) => site + (l === 'en' ? 'en/' : '') + p + (p ? '/' : '');
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const list = (l, ps) => `<ul>${ps.map((p) => `<li><a href="${url(l, 'p/' + p.slug)}">${esc(L(p, 'name', l))}</a> ${price(p)} ${l === 'en' ? 'EGP' : 'ج.م'}</li>`).join('')}</ul>`;
 const plain = (s) => s.replace(/\r\n?/g, '\n').replace(/^(##|-)\s+/gm, '').replaceAll('{phone}', S.company?.phone || '');
+/* نفس تنسيق richText في store.js */
+const rich = (s) => plain(s.replace(/\r\n?/g, '\n').replace(/^## +(.*)$/gm, '\n\n\u0001$1\n\n').replace(/^- +/gm, '\u0002')).split(/\n{2,}/).filter((b) => b.trim()).map((b) => {
+  if (b[0] === '\u0001') return `<h2>${esc(b.slice(1))}</h2>`;
+  const ls = b.split('\n').filter((x) => x.trim());
+  return ls.every((x) => x[0] === '\u0002') ? `<ul>${ls.map((x) => `<li>${esc(x.slice(1))}</li>`).join('')}</ul>` : `<p>${ls.map((x) => esc(x.replace('\u0002', ''))).join('<br>')}</p>`;
+}).join('');
 const tpl = await readFile(join(root, 'index.html'), 'utf8');
 
 await rm(out, { recursive: true, force: true }); await mkdir(out);
@@ -88,7 +94,7 @@ for (const p of products) await page('p/' + p.slug, (l) => {
     body: `<h1>${esc(n)}</h1>${im[0] ? `<img src="${esc(im[0])}" alt="${esc(n)}" width="400">` : ''}<p>${price(p)} ${l === 'en' ? 'EGP' : 'ج.م'}</p><p>${esc(d)}</p>` };
 }, { lastmod: p.updated_at.slice(0, 10) });
 for (const c of cols) await page('collection/' + c.slug, (l) => ({ title: `${L(c, 'name', l)} | ${brand(l)}`, desc: L(c, 'text', l), image: c.image_url, body: `<h1>${esc(L(c, 'name', l))}</h1>${list(l, products.filter((p) => c.items.some((i) => i.product_id === p.id)))}` }));
-for (const g of pages) await page('page/' + g.slug, (l) => ({ title: `${L(g, 'title', l)} | ${brand(l)}`, desc: plain(L(g, 'body', l)), body: `<h1>${esc(L(g, 'title', l))}</h1><p>${esc(plain(L(g, 'body', l)))}</p>` }), { lastmod: g.updated_at.slice(0, 10) });
+for (const g of pages) await page('page/' + g.slug, (l) => ({ title: `${L(g, 'title', l)} | ${brand(l)}`, desc: plain(L(g, 'body', l)), body: `<h1>${esc(L(g, 'title', l))}</h1>${rich(L(g, 'body', l))}` }), { lastmod: g.updated_at.slice(0, 10) });
 await page('contact', (l) => { const n = l === 'en' ? 'Contact us' : 'تواصل معنا'; return { title: `${n} | ${brand(l)}`, body: `<h1>${n}</h1>` }; });
 
 for (const [k, ar, en] of [['offers', 'العروض', 'Offers'], ['search', 'بحث', 'Search'], ['cart', 'السلة', 'Cart'], ['checkout', 'إتمام الطلب', 'Checkout'], ['order', 'حالة الطلب', 'Order status'], ['track', 'متابعة الطلب', 'Track order'], ['wishlist', 'المفضلة', 'Wishlist']])
