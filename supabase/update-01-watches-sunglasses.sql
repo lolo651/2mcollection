@@ -1,10 +1,27 @@
 -- =====================================================================
 --  2M COLLECTION — تحديث 1: قسما الساعات النسائية والنظارات الشمسية، وعلامة «الأكثر مبيعًا»، ونصوص السياسات، ورقم خدمة العملاء
---  يُشغَّل على مشروع 2m-collection بعد setup.sql: SQL Editor > Run
---  لا يحذف أي بيانات، ولا يغيّر الأسماء التي عُدّلت من لوحة التحكم، وتكراره لا يضر.
+--  الخطوة 2 من 2: يُشغَّل على مشروع 2m-collection بعد update-01-backup.sql: SQL Editor > Run
+--  لا يحذف أي بيانات، ولا يغيّر الأسماء التي عُدّلت من لوحة التحكم، وتكراره لا يضر. للتراجع: update-01-rollback.sql
 --  قاعدة جديدة من setup.sql الحالي لا تحتاج هذا الملف.
 -- =====================================================================
 begin;
+
+-- حماية 1: لا يعمل التحديث قبل أخذ النسخة الاحتياطية
+do $$ begin
+  if to_regclass('backup_update_01._functions') is null then raise exception 'يجب تشغيل ملف النسخة الاحتياطية update-01-backup.sql أولًا. لم يتغير أي شيء'; end if;
+end $$;
+
+-- حماية 2: بصمة المنتجات والعملاء والطلبات وحسابات الإدارة قبل التحديث، وتُقارن بها في نهايته
+create function pg_temp.fingerprint() returns jsonb language plpgsql as $$
+declare t text; n bigint; h text; r jsonb := '{}';
+begin
+  foreach t in array array['admin_users','products','product_variants','product_media','collections','collection_products','customers','orders','order_items','order_events','payment_receipts','coupons','shipping_zones','banners','home_sections'] loop
+    execute format('select count(*), md5(coalesce(string_agg(d, chr(10) order by d), %L)) from (select (to_jsonb(x) - %L)::text d from public.%I x) y', '', 'best_seller', t) into n, h;
+    r := r || jsonb_build_object(t, jsonb_build_array(n, h));
+  end loop;
+  return r || jsonb_build_object('auth_users', (select jsonb_build_array(count(*), md5(coalesce(string_agg(id::text || coalesce(email,''), ',' order by id), ''))) from auth.users));
+end $$;
+create temp table before_update on commit drop as select pg_temp.fingerprint() f;
 
 alter table public.products add column if not exists best_seller boolean not null default false;
 
@@ -209,9 +226,9 @@ update public.pages set body_ar = $t$تنظم هذه الشروط استخدام
 - Egyptian law applies to these terms. Nothing in them reduces the consumer rights that the law gives you.$t$, visible = true
  where slug = 'terms' and body_ar = '' and body_en = '';
 
--- رقم خدمة العملاء وواتساب الرسمي (يُعدّل من لوحة التحكم > الإعدادات). لا يُستبدل رقم مكتوب من قبل
-update public.settings set value = value || '{"phone":"01226635357"}'::jsonb where key = 'company' and coalesce(value->>'phone','') = '';
-update public.settings set value = value || '{"whatsapp":"01226635357"}'::jsonb where key = 'social' and coalesce(value->>'whatsapp','') = '';
+-- رقم خدمة العملاء وواتساب الرسمي يحل محل أي رقم آخر (يُعدّل بعد ذلك من لوحة التحكم > الإعدادات)
+update public.settings set value = value || '{"phone":"01226635357"}'::jsonb where key = 'company' and value->>'phone' is distinct from '01226635357';
+update public.settings set value = value || '{"whatsapp":"01226635357"}'::jsonb where key = 'social' and value->>'whatsapp' is distinct from '01226635357';
 
 create or replace function public.best_sellers(max_items int default 8) returns table(product_id uuid)
 language sql stable security definer set search_path = '' as $$
@@ -259,5 +276,14 @@ begin
   return v_id;
 end $$;
 
+-- لو تغيّر صف واحد في البيانات المحمية يُلغى التحديث كله تلقائيًا
+do $$ begin
+  if (select f from before_update) is distinct from pg_temp.fingerprint() then raise exception 'تغيّرت بيانات أثناء التحديث، فأُلغي بالكامل ولم يتغير أي شيء'; end if;
+end $$;
+
 notify pgrst, 'reload schema';
 commit;
+
+select 'تم التحديث 1 بنجاح' as "النتيجة", (select count(*) from public.products) as "المنتجات", (select count(*) from public.customers) as "العملاء", (select count(*) from public.orders) as "الطلبات",
+  (select count(*) from public.admin_users) as "حسابات الإدارة", (select count(*) from public.categories where parent_id is null) as "الأقسام الرئيسية",
+  (select value->>'phone' from public.settings where key = 'company') as "الهاتف", (select value->>'whatsapp' from public.settings where key = 'social') as "واتساب";

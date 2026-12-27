@@ -9,6 +9,7 @@
 | `config.js` | رابط Supabase والمفتاح العام (publishable) فقط، ورابط الموقع |
 | `supabase/setup.sql` | الجداول والصلاحيات ووظائف الخادم والمحتوى الأساسي |
 | `supabase/update-01-watches-sunglasses.sql` | تحديث لقاعدة أُنشئت قبل إضافة قسمي الساعات والنظارات ونصوص السياسات. القاعدة الجديدة لا تحتاجه |
+| `supabase/update-01-backup.sql`, `update-01-rollback.sql` | نسخة احتياطية تُشغَّل قبل التحديث، وملف للتراجع عنه |
 | `scripts/build.mjs` | يجهز `dist/` للنشر: صفحات SEO وsitemap.xml وrobots.txt |
 | `functions/` | صفحة المنتج الجديد في جوجل ومعاينات واتساب قبل النشر التالي (Cloudflare Pages) |
 | `tests/api.test.mjs` | اختبارات الأسعار والطلبات والحماية على قاعدة محلية فقط |
