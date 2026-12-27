@@ -13,7 +13,7 @@ export const TEXTS = {
   sold_out: ['نفد المخزون', 'Sold out'], sale: ['عرض', 'Sale'], low_stock: ['متبقي {n} فقط', 'Only {n} left'],
   wholesale: ['جملة', 'Wholesale'], retail: ['قطاعي', 'Retail'], wholesale_from: ['سعر الجملة {p} للقطعة، من {n} قطع', 'Wholesale {p} each, from {n} pieces'],
   wholesale_on: ['تم تطبيق سعر الجملة', 'Wholesale price applied'], wholesale_more: ['أضف {n} قطع أخرى للحصول على سعر الجملة', 'Add {n} more for the wholesale price'],
-  qty: ['الكمية', 'Quantity'], add_cart: ['إضافة إلى السلة', 'Add to cart'], added: ['تمت الإضافة إلى السلة', 'Added to cart'],
+  qty: ['الكمية', 'Quantity'], add_cart: ['إضافة إلى السلة', 'Add to cart'], pick: ['يرجى اختيار اللون أو المقاس', 'Choose a colour or size'], added: ['تمت الإضافة إلى السلة', 'Added to cart'],
   choose_variant: ['يرجى اختيار اللون والمقاس أولًا', 'Please choose a colour and size first'], code: ['الكود', 'SKU'], description: ['الوصف', 'Description'],
   add_wish: ['إضافة إلى المفضلة', 'Add to wishlist'], rm_wish: ['إزالة من المفضلة', 'Remove from wishlist'], share: ['مشاركة', 'Share'],
   copy_link: ['نسخ الرابط', 'Copy link'], copied: ['تم النسخ', 'Copied'], copy: ['نسخ', 'Copy'], zoom: ['تكبير الصورة', 'Zoom image'],

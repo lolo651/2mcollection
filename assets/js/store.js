@@ -77,7 +77,7 @@ async function load() {
     p.price = p.onSale ? p.sale_price : p.retail_price;
     p.ws = p.wholesale_price != null && p.wholesale_price < p.price;
     p.stock = p.variants.reduce((n, v) => n + v.stock, 0);
-    p.hay = norm([p.name_ar, p.name_en, p.sku, ...p.variants.map((v) => v.sku), p.cat.name_ar, p.cat.name_en].join(' '));
+    p.hay = norm([p.name_ar, p.name_en, p.sku, ...p.variants.map((v) => v.sku), p.cat.name_ar, p.cat.name_en, p.top.name_ar, p.top.name_en].join(' '));
     list.push(p);
   }
   DB = { categories, top: categories.filter((c) => !c.parent_id), products: list, bySlug: new Map(list.map((p) => [p.slug, p])), byId: new Map(list.map((p) => [p.id, p])), banners, home, pages, zones, collections, best: best.map((b) => b.product_id ?? b) };
@@ -94,8 +94,11 @@ function card(p) {
   const a = p.images[0], b = p.images[1], src = (m) => esc(m.thumb_url || m.url);
   return `<article class="card"><a href="${href('p/' + p.slug)}" class="pic${a ? '' : ' nopic'}">${a ? `<img src="${src(a)}" alt="${esc(L(p, 'name'))}" loading="lazy" width="600" height="750">${b ? `<img class="alt" src="${src(b)}" alt="" loading="lazy" width="600" height="750">` : ''}` : `<span>${esc(L(p, 'name'))}</span>`}
     ${p.stock === 0 ? `<em class="tag out">${t('sold_out')}</em>` : p.onSale ? `<em class="tag">${t('sale')}</em>` : ''}</a>${heartBtn(p)}
-    <h3><a href="${href('p/' + p.slug)}">${esc(L(p, 'name'))}</a></h3>${priceHtml(p)}${p.ws ? `<p class="ws">${t('wholesale_from', { p: money(p.wholesale_price), n: p.wholesale_min_qty })}</p>` : ''}</article>`;
+    <h3><a href="${href('p/' + p.slug)}">${esc(L(p, 'name'))}</a></h3>${priceHtml(p)}${p.ws ? `<p class="ws">${t('wholesale_from', { p: money(p.wholesale_price), n: p.wholesale_min_qty })}</p>` : ''}${dots(p)}
+    <button class="btn line quick" data-quick="${p.id}" ${p.stock ? '' : 'disabled'} aria-label="${esc(t(p.stock ? 'add_cart' : 'sold_out') + ': ' + L(p, 'name'))}">${t(p.stock ? 'add_cart' : 'sold_out')}</button></article>`;
 }
+const colorsOf = (p) => [...new Map(p.variants.filter((v) => v.color_ar).map((v) => [v.color_ar, v])).values()];
+const dots = (p) => { const l = colorsOf(p); return l.length ? `<ul class="dot" aria-label="${t('color')}">${l.slice(0, 5).map((v) => `<li title="${esc(L(v, 'color'))}">${v.color_hex ? `<i data-hex="${esc(v.color_hex)}"></i><span class="vh">${esc(L(v, 'color'))}</span>` : esc(L(v, 'color'))}</li>`).join('')}${l.length > 5 ? `<li>+${l.length - 5}</li>` : ''}</ul>` : ''; };
 const grid = (l) => `<div class="grid">${l.map(card).join('')}</div>`;
 const head = (s, more) => `<div class="sechead"><h2>${esc(s)}</h2>${more ? `<a href="${more}">${t('view_all')}</a>` : ''}</div>`;
 const statusName = (s) => t('st_' + s);
@@ -132,13 +135,21 @@ function otherLang() {
 
 /* ---------- الصفحات ---------- */
 const V = {};
+/* الأول كبير، والباقي يملأ الصف مهما كان عدد الأقسام */
+function tile(i, n) {
+  const m = i === n - 1 && n % 2 === 0 ? ' m2' : '';
+  if (i === 0) return 'first' + (n === 1 ? ' w4' : '');
+  if (n <= 4) return `w${n === 2 ? '2 tall' : n === 3 || i === 1 ? 2 : 1}` + m;
+  const r = (n - 5) % 4, k = n - i; // r: عدد أقسام الصف الأخير غير المكتمل
+  return `w${r === 1 && k === 1 ? 4 : r === 2 && k <= 2 ? 2 : r === 3 && k === 3 ? 2 : 1}` + m;
+}
 V.home = () => DB.home.map((s) => {
   const ttl = L(s, 'title'), sub = L(s, 'text');
   const lead = sub ? `<p class="lead">${esc(sub)}</p>` : '';
   if (s.type === 'hero') return hero();
-  if (s.type === 'categories') return `<section class="wrap sec">${head(ttl)}${lead}<div class="cats">${DB.top.map((c, i) => {
+  if (s.type === 'categories') return `<section class="wrap sec">${head(ttl)}${lead}<div class="cats">${DB.top.map((c, i, all) => {
     const kids = DB.categories.filter((x) => x.parent_id === c.id);
-    return `<div class="cat${i === 0 ? ' first' : ''}${c.image_url ? ' has' : ''}">${c.image_url ? `<img src="${esc(pic(c.image_url))}" alt="" loading="lazy">` : ''}<div><h3><a href="${href('c/' + c.slug)}">${esc(L(c, 'name'))}</a></h3>${i === 0 && kids.length ? `<ul>${kids.map((k) => `<li><a href="${href('c/' + k.slug)}">${esc(L(k, 'name'))}</a></li>`).join('')}</ul>` : ''}</div></div>`; }).join('')}</div></section>`;
+    return `<div class="cat ${tile(i, all.length)}${c.image_url ? ' has' : ''}">${c.image_url ? `<img src="${esc(pic(c.image_url))}" alt="" loading="lazy">` : ''}<div><h3><a href="${href('c/' + c.slug)}">${esc(L(c, 'name'))}</a></h3>${i === 0 && kids.length ? `<ul>${kids.map((k) => `<li><a href="${href('c/' + k.slug)}">${esc(L(k, 'name'))}</a></li>`).join('')}</ul>` : ''}</div></div>`; }).join('')}</div></section>`;
   if (s.type === 'new_arrivals') return DB.products.length ? `<section class="wrap sec">${head(ttl, href('shop'))}${lead}${grid(DB.products.slice(0, 8))}</section>` : '';
   if (s.type === 'best_sellers') { const l = DB.best.map((i) => DB.byId.get(i)).filter(Boolean); return l.length ? `<section class="wrap sec">${head(ttl)}${lead}${grid(l)}</section>` : ''; }
   if (s.type === 'offers') { const l = DB.products.filter((p) => p.onSale); return l.length ? `<section class="wrap sec">${head(ttl, href('offers'))}${lead}${grid(l.slice(0, 4))}</section>` : ''; }
@@ -430,6 +441,7 @@ addEventListener('click', (e) => {
   }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, p = route.name === 'p' ? DB.bySlug.get(route.slug) : null;
   if (d.wish) { wish = wish.includes(d.wish) ? wish.filter((x) => x !== d.wish) : [d.wish, ...wish]; store.set('2m_wish', wish); const on = wish.includes(d.wish); $$(`[data-wish="${d.wish}"]`).forEach((x) => { x.setAttribute('aria-pressed', on); const l = t(on ? 'rm_wish' : 'add_wish'); if ('label' in x.dataset) $('span', x).textContent = l; else x.setAttribute('aria-label', l); }); if (route.name === 'wishlist') render(true); return; }
+  if (d.quick) return quick(DB.byId.get(d.quick));
   if (d.copy != null) return copy(d.copy);
   if (d.slide) return slides.to(+d.slide);
   if (d.consent) { store.set('2m_consent', d.consent === '1'); $('#consent').remove(); pixel(); track('PageView'); return; }
@@ -444,20 +456,31 @@ addEventListener('click', (e) => {
     case 'menu': $('#menu').showModal(); break;
     case 'closemenu': $('#menu').close(); break;
     case 'clear': filters = {}; route.shown = 0; render(true); break;
-    case 'more': route.shown = 1e6; $('#results').innerHTML = results(); break;
+    case 'more': route.shown = 1e6; $('#results').innerHTML = results(); paint(); break;
     case 'requote': refreshQuote(); break;
     case 'reload': boot(); break;
     case 'share': navigator.share({ title: L(p, 'name'), url: siteUrl('p/' + p.slug) }).catch(() => {}); break;
     case 'zoom': zoom(mediaFor(p)[route.sel.m] || mediaFor(p)[0]); break;
     case 'add': {
       const v = curVariant(p); if (!v) { toast(t('choose_variant')); $('.opts button[aria-pressed=false]')?.focus(); return; }
-      const have = cart.find((i) => i.id === v.id), n = Math.min(v.stock, (have?.qty || 0) + route.sel.qty);
-      if (have && n === have.qty) { toast(t('e_not_enough_stock', { n: v.stock })); return; }
-      if (have) have.qty = n; else cart.push({ id: v.id, qty: n, name: p.name_ar });
-      saveCart(); route.sel.qty = 1; rebuy(); toast(t('added')); track('AddToCart', { content_ids: [p.sku], content_type: 'product', value: p.price, currency: 'EGP' });
+      if (addToCart(p, v, route.sel.qty)) { route.sel.qty = 1; rebuy(); }
     }
   }
 });
+function addToCart(p, v, qty) {
+  const have = cart.find((i) => i.id === v.id), n = Math.min(v.stock, (have?.qty || 0) + qty);
+  if (have && n === have.qty) { toast(t('e_not_enough_stock', { n: v.stock })); return false; }
+  if (have) have.qty = n; else cart.push({ id: v.id, qty: n, name: p.name_ar });
+  saveCart(); toast(t('added')); track('AddToCart', { content_ids: [p.sku], content_type: 'product', value: p.price, currency: 'EGP' }); return true;
+}
+/* الإضافة من بطاقة المنتج: مباشرة إن كان له صنف واحد، وإلا يختار العميل اللون والمقاس */
+function quick(p) {
+  if (!p) return; if (p.variants.length === 1) { addToCart(p, p.variants[0], 1); return; }
+  const d = document.createElement('dialog'); d.className = 'quick-d'; d.setAttribute('aria-label', L(p, 'name'));
+  d.innerHTML = `<button class="ic" data-x aria-label="${t('close')}">${icon.x}</button><h2>${esc(L(p, 'name'))}</h2>${priceHtml(p)}<p class="muted">${t('pick')}</p><div class="vs">${p.variants.map((v) => `<button data-v="${v.id}" ${v.stock ? '' : 'disabled'}>${v.color_hex ? `<i data-hex="${esc(v.color_hex)}"></i>` : ''}<span>${esc([L(v, 'color'), v.size].filter(Boolean).join(' / ') || v.sku)}</span>${v.stock ? '' : `<small>${t('sold_out')}</small>`}</button>`).join('')}</div>`;
+  document.body.append(d); paint(); d.addEventListener('close', () => d.remove()); d.showModal();
+  d.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('button'); if (e.target === d || b?.hasAttribute('data-x')) return d.close(); const v = b && p.variants.find((x) => x.id === b.dataset.v); if (v && addToCart(p, v, 1)) d.close(); });
+}
 function zoom(m) {
   const d = document.createElement('dialog'); d.className = 'zoom'; d.innerHTML = `<button class="ic" aria-label="${t('close')}">${icon.x}</button><div><img src="${esc(m.url)}" alt=""></div>`;
   document.body.append(d); d.showModal(); const im = $('img', d), box = $('div', d); d.addEventListener('close', () => d.remove());
@@ -466,13 +489,13 @@ function zoom(m) {
 }
 addEventListener('change', (e) => {
   const x = e.target, d = x.dataset;
-  if (d.f) { filters[d.f] = x.type === 'checkbox' ? x.checked : x.value; route.shown = 0; $('#results').innerHTML = results(); }
+  if (d.f) { filters[d.f] = x.type === 'checkbox' ? x.checked : x.value; route.shown = 0; $('#results').innerHTML = results(); paint(); }
   if (d.pq === 'set') { const v = curVariant(DB.bySlug.get(route.slug)); route.sel.qty = Math.max(1, Math.min(parseInt(digits(x.value)) || 1, v ? v.stock : 999)); rebuy(); }
   if (d.q === 'set') setQty(x.closest('.item').dataset.id, parseInt(digits(x.value)));
   if (x.id === 'gov') refreshQuote();
   if (x.form?.id === 'checkout') sess('2m_form', JSON.stringify(Object.fromEntries(new FormData(x.form))));
 });
-addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]')) { e.target.removeAttribute('aria-invalid'); const m = document.getElementById(e.target.getAttribute('aria-describedby')); if (m) m.textContent = ''; } if (e.target.name === 'q' && route.name === 'search') { route.q = e.target.value; $('#results').innerHTML = searchResults(); history.replaceState({}, '', href('search') + (route.q ? '?q=' + encodeURIComponent(route.q) : '')); } });
+addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]')) { e.target.removeAttribute('aria-invalid'); const m = document.getElementById(e.target.getAttribute('aria-describedby')); if (m) m.textContent = ''; } if (e.target.name === 'q' && route.name === 'search') { route.q = e.target.value; $('#results').innerHTML = searchResults(); paint(); history.replaceState({}, '', href('search') + (route.q ? '?q=' + encodeURIComponent(route.q) : '')); } });
 addEventListener('submit', async (e) => {
   const f = e.target, n = f.dataset.form; if (!n) return; e.preventDefault();
   if (n === 'coupon') { coupon = digits(f.code.value).trim().toUpperCase(); store.set('2m_coupon', coupon); sess('2m_key', null); refreshQuote(); }

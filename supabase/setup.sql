@@ -79,6 +79,7 @@ create table public.products (
   wholesale_price numeric(10,2) check (wholesale_price > 0),
   wholesale_min_qty int check (wholesale_min_qty >= 2),
   featured boolean not null default false,
+  best_seller boolean not null default false,
   visible boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -499,12 +500,14 @@ begin
   return private.order_view(o);
 end $$;
 
--- ---------- الأكثر مبيعًا (من الطلبات المدفوعة فعليًا فقط) ----------
+-- ---------- الأكثر مبيعًا: ما حدده المدير أولًا، ثم الأعلى في الطلبات المدفوعة ----------
 create function public.best_sellers(max_items int default 8) returns table(product_id uuid)
 language sql stable security definer set search_path = '' as $$
-  select i.product_id from public.order_items i join public.orders o on o.id = i.order_id join public.products p on p.id = i.product_id
-  where o.payment_status = 'paid' and o.status <> 'cancelled' and p.visible
-  group by 1 order by sum(i.qty) desc, i.product_id limit least(greatest(max_items,1),24);
+  select p.id from public.products p
+  left join (select i.product_id, sum(i.qty) n from public.order_items i join public.orders o on o.id = i.order_id
+    where o.payment_status = 'paid' and o.status <> 'cancelled' group by 1) s on s.product_id = p.id
+  where p.visible and (p.best_seller or s.n is not null)
+  order by p.best_seller desc, s.n desc nulls last, p.id limit least(greatest(max_items,1),24);
 $$;
 
 -- ---------- وظائف لوحة التحكم ----------
@@ -583,14 +586,14 @@ begin
   perform private.require_admin();
   set constraints all deferred;
   if v_id is null then
-    insert into public.products(slug, sku, name_ar, name_en, desc_ar, desc_en, category_id, retail_price, sale_price, sale_starts, sale_ends, wholesale_price, wholesale_min_qty, featured, visible)
+    insert into public.products(slug, sku, name_ar, name_en, desc_ar, desc_en, category_id, retail_price, sale_price, sale_starts, sale_ends, wholesale_price, wholesale_min_qty, featured, best_seller, visible)
     values (p->>'slug', p->>'sku', trim(p->>'name_ar'), p->>'name_en', p->>'desc_ar', p->>'desc_en', (p->>'category_id')::uuid, (p->>'retail_price')::numeric, (p->>'sale_price')::numeric,
-      (p->>'sale_starts')::timestamptz, (p->>'sale_ends')::timestamptz, (p->>'wholesale_price')::numeric, (p->>'wholesale_min_qty')::int, (p->>'featured')::boolean, (p->>'visible')::boolean) returning id into v_id;
+      (p->>'sale_starts')::timestamptz, (p->>'sale_ends')::timestamptz, (p->>'wholesale_price')::numeric, (p->>'wholesale_min_qty')::int, (p->>'featured')::boolean, coalesce((p->>'best_seller')::boolean, false), (p->>'visible')::boolean) returning id into v_id;
   else
     update public.products set slug = p->>'slug', sku = p->>'sku', name_ar = trim(p->>'name_ar'), name_en = p->>'name_en', desc_ar = p->>'desc_ar', desc_en = p->>'desc_en',
       category_id = (p->>'category_id')::uuid, retail_price = (p->>'retail_price')::numeric, sale_price = (p->>'sale_price')::numeric, sale_starts = (p->>'sale_starts')::timestamptz,
       sale_ends = (p->>'sale_ends')::timestamptz, wholesale_price = (p->>'wholesale_price')::numeric, wholesale_min_qty = (p->>'wholesale_min_qty')::int,
-      featured = (p->>'featured')::boolean, visible = (p->>'visible')::boolean where id = v_id;
+      featured = (p->>'featured')::boolean, best_seller = coalesce((p->>'best_seller')::boolean, false), visible = (p->>'visible')::boolean where id = v_id;
     if not found then raise exception 'not_found'; end if;
   end if;
   if coalesce(jsonb_array_length(p->'variants'), 0) = 0 then raise exception 'no_variants'; end if;
@@ -688,7 +691,7 @@ insert into public.settings(key, value) values
  ('payment', '{"instapay":{"enabled":false,"account":"","name":"","link":""},"vodafone_cash":{"enabled":false,"account":"","name":""},"note_ar":"","note_en":""}'),
  ('shipping', '{"free_enabled":false,"free_threshold":null,"free_zones":[]}'),
  ('wholesale', '{"scope":"product"}'),
- ('seo', '{"title_ar":"2M COLLECTION | إكسسوارات نسائية وموضة","title_en":"2M COLLECTION | Women''s accessories and fashion","desc_ar":"إكسسوارات نسائية وشنط وإيشاربات ولانجيري، قطاعي وجملة، مع الشحن لمحافظات مصر.","desc_en":"Women''s accessories, bags, scarves and lingerie, retail and wholesale, shipped across Egypt.","image_url":"","google_verification":"","pixel_id":""}'),
+ ('seo', '{"title_ar":"2M COLLECTION | إكسسوارات نسائية وموضة","title_en":"2M COLLECTION | Women''s accessories and fashion","desc_ar":"إكسسوارات نسائية وشنط وساعات ونظارات شمسية وإيشاربات ولانجيري، قطاعي وجملة، مع الشحن لمحافظات مصر.","desc_en":"Women''s accessories, handbags, watches, sunglasses, scarves and lingerie, retail and wholesale, shipped across Egypt.","image_url":"","google_verification":"","pixel_id":""}'),
  ('texts', '{}');
 
 insert into public.home_sections(type, title_ar, title_en, text_ar, text_en, sort) values
@@ -706,12 +709,13 @@ insert into public.banners(title_ar, title_en, text_ar, text_en, button_ar, butt
  ('أناقتك تبدأ من التفاصيل','Elegance is in the details.','إكسسوارات نسائية مختارة، قطاعي وجملة.','Selected women''s accessories, retail and wholesale.','تسوق الإكسسوارات','Shop accessories','/c/accessories','assets/img/hero.webp','assets/img/hero-mobile.webp',1);
 
 insert into public.categories(slug, name_ar, name_en, sort) values
- ('accessories','الإكسسوارات النسائية','Women''s accessories',1),('bags','الشنط','Bags',2),('scarves','الإيشاربات','Scarves',3),('lingerie','اللانجيري','Lingerie',4);
+ ('accessories','الإكسسوارات النسائية','Women''s accessories',1),('bags','الشنط','Handbags',2),('lingerie','اللانجيري','Lingerie',3),
+ ('scarves','الإيشاربات والطرح','Scarves & Hijabs',4),('watches','ساعات نسائية','Women''s Watches',5),('sunglasses','نظارات شمسية','Sunglasses',6);
 update public.categories set image_url = 'assets/img/accessories.webp' where slug = 'accessories';
 insert into public.categories(parent_id, slug, name_ar, name_en, sort)
  select c.id, x.* from public.categories c, (values
  ('rings','خواتم','Rings',1),('necklaces','سلاسل وكوليهات','Necklaces',2),('bracelets','أساور وغوايش','Bracelets and bangles',3),
- ('earrings','حلقان','Earrings',4),('sets','أطقم إكسسوارات','Jewellery sets',5),('watches','ساعات','Watches',6)) x where c.slug = 'accessories';
+ ('earrings','حلقان','Earrings',4),('sets','أطقم إكسسوارات','Jewellery sets',5)) x where c.slug = 'accessories';
 
 insert into public.pages(slug, title_ar, title_en, sort) values
  ('about','من نحن','About us',1),('shipping','الشحن والتوصيل','Shipping and delivery',3),

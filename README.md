@@ -8,6 +8,7 @@
 | `admin/` | لوحة التحكم |
 | `config.js` | رابط Supabase والمفتاح العام (publishable) فقط، ورابط الموقع |
 | `supabase/setup.sql` | الجداول والصلاحيات ووظائف الخادم والمحتوى الأساسي |
+| `supabase/update-01-watches-sunglasses.sql` | تحديث لقاعدة أُنشئت قبل إضافة قسمي الساعات والنظارات. القاعدة الجديدة لا تحتاجه |
 | `scripts/build.mjs` | يجهز `dist/` للنشر: صفحات SEO وsitemap.xml وrobots.txt |
 | `.github/workflows/deploy.yml` | نشر وتحديث صفحات SEO كل ساعة، ويعمل بعد الدمج في `main` |
 | `tests/api.test.mjs` | اختبارات الأسعار والطلبات والحماية على قاعدة محلية فقط |
