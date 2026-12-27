@@ -23,7 +23,7 @@ function why(e) {
   if (/not confirmed/i.test(m)) return 'البريد غير مؤكد في Supabase. يرجى تأكيد الحساب من Authentication > Users.';
   if (/not authorized/i.test(m) && /email/i.test(m)) return 'Supabase لا يرسل رسائل لهذا البريد لأنه ليس عضوًا في حساب Supabase نفسه.';
   if (/rate limit|only request this/i.test(m)) return 'أُرسلت رسائل كثيرة. يرجى المحاولة بعد ساعة، أو استخدام آخر رسالة وصلت.';
-  if (/expired|otp/i.test(m)) return 'الرابط انتهت مدته أو استُخدم من قبل. يرجى طلب رابط جديد ونسخه دون فتحه.';
+  if (/expired|otp/i.test(m)) return 'الكود أو الرابط غير صحيح أو انتهت مدته. يرجى مراجعة الأرقام والبريد، أو طلب رسالة جديدة.';
   if (/different from the old/i.test(m)) return 'هذه هي كلمة المرور الحالية نفسها. يمكن الدخول بها أو كتابة كلمة أخرى.';
   if (/fetch/i.test(m)) return 'تعذر الاتصال. يرجى التحقق من الإنترنت.';
   return m || 'حدث خطأ غير متوقع.';
@@ -236,9 +236,15 @@ P.settings = async (tab = 'brand') => {
 
 /* ---------- حفظ النماذج ---------- */
 const url = (v, l) => { if (v && !/^https?:\/\//i.test(v)) throw new Error(`${l}: الرابط يبدأ بـ https://`); return v; };
-/* يقبل رابط رسالة Supabase كما هو (دون فتحه)، أو عنوان الصفحة التي فتحها الرابط */
-async function useRecoveryLink(text) {
-  let u; try { u = new URL(text.trim()); if (/(^|\.)google\./.test(u.hostname) && u.searchParams.get('q')) u = new URL(u.searchParams.get('q')); } catch { throw new Error('يرجى لصق الرابط كاملًا كما هو في الرسالة.'); }
+/* يقبل كود رسالة Supabase مع البريد، أو رابط الرسالة كما هو (دون فتحه)، أو عنوان الصفحة التي فتحها الرابط */
+async function useRecovery(text, email) {
+  const code = digits(text).replace(/[\s\u200e\u200f-]/g, '');
+  if (/^\d+$/.test(code)) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('يرجى كتابة البريد الإلكتروني في الخانة الأولى.');
+    if (code.length < 6) throw new Error('الكود ناقص. يرجى كتابة كل الأرقام الموجودة في الرسالة.');
+    return ok(sb.auth.verifyOtp({ email, token: code, type: 'recovery' }));
+  }
+  let u; try { u = new URL(text.trim()); if (/(^|\.)google\./.test(u.hostname) && u.searchParams.get('q')) u = new URL(u.searchParams.get('q')); } catch { throw new Error('يرجى كتابة الكود بالأرقام، أو لصق الرابط كاملًا كما هو في الرسالة.'); }
   const h = new URLSearchParams(u.hash.slice(1)), token = u.searchParams.get('token_hash') || u.searchParams.get('token');
   if (h.get('error_description')) throw new Error('otp expired');
   if (h.get('access_token') && h.get('type') === 'recovery') return ok(sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') }));
@@ -252,7 +258,7 @@ async function setPassword(f) {
 }
 const FORMS = {
   async forgot(f) { const { email } = vals(f); await ok(sb.auth.resetPasswordForEmail(email, location.protocol.startsWith('http') ? { redirectTo: location.origin + location.pathname } : {})); toast('إذا كان الحساب موجودًا فستصل الرسالة خلال دقائق.'); },
-  async recover(f) { await useRecoveryLink(f.link.value); f.reset(); newPassword(); },
+  async recover(f) { await useRecovery(f.link.value, $('[data-form=forgot] [name=email]').value.trim()); f.reset(); newPassword(); },
   async newpw(f) { await setPassword(f); toast('تم تغيير كلمة المرور'); await start(); },
   async login(f) { const d = vals(f); await ok(sb.auth.signInWithPassword({ email: d.email, password: f.password.value })); await start(); },
   product: saveProduct,
@@ -363,8 +369,8 @@ async function render(fresh) {
 function login(msg = '') { me = null; $('#app').innerHTML = `<div class="login"><form data-form="login"><img src="../assets/img/logo-160.webp" width="112" height="112" alt=""><h1>لوحة التحكم</h1>${msg ? `<p class="bad" role="alert">${esc(msg)}</p>` : ''}${F('البريد الإلكتروني', 'email', '', { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}${F('كلمة المرور', 'password', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="current-password"' })}<button class="btn">دخول</button><button type="button" class="btn line" data-act="forgot">نسيت كلمة المرور</button></form></div>`; }
 const LOGO = '<img src="../assets/img/logo-160.webp" width="112" height="112" alt="">';
 function forgot(email = '') {
-  $('#app').innerHTML = `<div class="login"><div class="stack2">${LOGO}<h1>تغيير كلمة المرور</h1><form data-form="forgot">${F('البريد الإلكتروني', 'email', email, { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}<button class="btn">إرسال رابط إلى البريد</button></form>
-    <form data-form="recover" id="step2"><p class="hint">من الرسالة: ضغطة مطولة أو كليك يمين على الرابط ثم نسخ الرابط، دون فتحه.</p>${F('الرابط المنسوخ من الرسالة', 'link', '', { ltr: 1, req: 1, at: 'autocomplete="off"' })}<button class="btn">متابعة</button></form><button type="button" class="btn line" data-act="tologin">رجوع للدخول</button></div></div>`;
+  $('#app').innerHTML = `<div class="login"><div class="stack2">${LOGO}<h1>تغيير كلمة المرور</h1><form data-form="forgot">${F('البريد الإلكتروني', 'email', email, { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}<button class="btn">إرسال رسالة إلى البريد</button></form>
+    <form data-form="recover"><p class="hint">الرسالة وصلت من قبل؟ يُكتب البريد بالأعلى والكود هنا مباشرة، بدون إرسال رسالة جديدة.</p>${F('الكود من آخر رسالة (أو الرابط)', 'link', '', { ltr: 1, req: 1, at: 'autocomplete="one-time-code"' })}<button class="btn">متابعة</button></form><button type="button" class="btn line" data-act="tologin">رجوع للدخول</button></div></div>`;
 }
 function newPassword() { $('#app').innerHTML = `<div class="login"><form data-form="newpw">${LOGO}<h1>كلمة مرور جديدة</h1>${F('كلمة المرور الجديدة', 'pw', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="new-password"', hint: '10 أحرف على الأقل' })}${F('تأكيد كلمة المرور', 'pw2', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="new-password"' })}<button class="btn">حفظ ودخول</button></form></div>`; }
 async function start() {
