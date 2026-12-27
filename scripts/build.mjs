@@ -37,7 +37,7 @@ const brand = (l) => L(S.brand, 'name', l) || '2M COLLECTION';
 const url = (l, p) => site + (l === 'en' ? 'en/' : '') + p + (p ? '/' : '');
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const list = (l, ps) => `<ul>${ps.map((p) => `<li><a href="${url(l, 'p/' + p.slug)}">${esc(L(p, 'name', l))}</a> ${price(p)} ${l === 'en' ? 'EGP' : 'ج.م'}</li>`).join('')}</ul>`;
-const plain = (s) => s.replace(/^(##|-)\s+/gm, '').replaceAll('{phone}', S.company?.phone || '');
+const plain = (s) => s.replace(/\r\n?/g, '\n').replace(/^(##|-)\s+/gm, '').replaceAll('{phone}', S.company?.phone || '');
 const tpl = await readFile(join(root, 'index.html'), 'utf8');
 
 await rm(out, { recursive: true, force: true }); await mkdir(out);

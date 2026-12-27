@@ -32,7 +32,7 @@ const phoneLink = () => S.company?.phone ? `<a dir="ltr" href="${esc(telHref(S.c
 const errText = (e, v) => t(TEXTS['e_' + e?.message] ? 'e_' + e.message : e?.message === 'load_error' ? 'load_error' : 'e_generic', v);
 const norm = (s) => digits(s).toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
-const richText = (s) => String(s || '').split(/\n{2,}/).map((b) => {
+const richText = (s) => String(s || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).map((b) => {
   const ls = b.split('\n').filter((x) => x.trim());
   if (!ls.length) return '';
   if (ls.every((x) => /^\s*-\s+/.test(x))) return `<ul>${ls.map((x) => `<li>${esc(x.replace(/^\s*-\s+/, ''))}</li>`).join('')}</ul>`;
