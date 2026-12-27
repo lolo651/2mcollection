@@ -23,6 +23,10 @@ create table backup_update_01._functions as
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where (n.nspname = 'public' and p.proname in ('best_sellers','admin_save_product'));
 alter table backup_update_01._functions enable row level security;
+-- حسابات دخول المديرين: المعرّف والبريد فقط، بدون كلمات مرور. جدول الحسابات نفسه لا يلمسه التحديث ولا التراجع
+create table backup_update_01._admin_logins as select u.id, u.email::text, u.created_at from auth.users u join public.admin_users a on a.user_id = u.id;
+alter table backup_update_01._admin_logins enable row level security;
+insert into backup_update_01._export select '_admin_logins', count(*), coalesce(jsonb_agg(to_jsonb(x)), '[]') from backup_update_01._admin_logins x;
 insert into backup_update_01._export select '_functions', count(*), jsonb_agg(to_jsonb(x)) from backup_update_01._functions x;
 commit;
 

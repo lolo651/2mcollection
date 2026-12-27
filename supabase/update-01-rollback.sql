@@ -5,6 +5,7 @@
 --  ما كُتب بعد التحديث في هذه الخانات نفسها يعود كما كان قبله، وعلامة «الأكثر مبيعًا» تُحذف من المنتجات.
 -- =====================================================================
 begin;
+drop table if exists pg_temp.rollback_report;
 do $$
 declare f record;
 begin
@@ -31,9 +32,27 @@ update public.settings s set value = s.value || jsonb_build_object('whatsapp', b
 update public.settings s set value = s.value || jsonb_build_object('desc_ar', b.value->'desc_ar', 'desc_en', b.value->'desc_en')
   from backup_update_01.settings b where b.key = s.key and s.key = 'seo';
 
+-- إعادة تاريخ آخر تعديل كما كان للصفوف التي عادت مطابقة للنسخة
+alter table public.pages disable trigger touch;
+alter table public.settings disable trigger touch;
+update public.pages p set updated_at = b.updated_at from backup_update_01.pages b where b.slug = p.slug and to_jsonb(p) - 'updated_at' = to_jsonb(b) - 'updated_at';
+update public.settings s set updated_at = b.updated_at from backup_update_01.settings b where b.key = s.key and s.value = b.value;
+alter table public.pages enable trigger touch;
+alter table public.settings enable trigger touch;
+
 alter table public.products drop column if exists best_seller;
+
+-- مقارنة كل جدول بالنسخة الاحتياطية بعد التراجع
+create temp table rollback_report (table_name text, now_rows bigint, backup_rows bigint, same boolean) on commit preserve rows;
+do $$
+declare t text;
+begin
+  for t in select tablename from pg_tables where schemaname = 'public' order by 1 loop
+    execute format('insert into rollback_report select %L, (select count(*) from public.%I), (select count(*) from backup_update_01.%I),
+      not exists (select to_jsonb(x) from public.%I x except select to_jsonb(y) from backup_update_01.%I y) and not exists (select to_jsonb(y) from backup_update_01.%I y except select to_jsonb(x) from public.%I x)', t, t, t, t, t, t, t);
+  end loop;
+end $$;
 notify pgrst, 'reload schema';
 commit;
 
-select 'تم التراجع عن التحديث 1' as "النتيجة", (select count(*) from public.products) as "المنتجات", (select count(*) from public.customers) as "العملاء",
-  (select count(*) from public.orders) as "الطلبات", (select count(*) from public.admin_users) as "حسابات الإدارة";
+select table_name as "الجدول", now_rows as "الصفوف الآن", backup_rows as "الصفوف في النسخة", case when same then 'مطابق للنسخة' else 'فيه تعديل بعد أخذ النسخة' end as "النتيجة" from rollback_report order by 1;

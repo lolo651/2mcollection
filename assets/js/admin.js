@@ -11,7 +11,7 @@ const ST = (s) => TEXTS['st_' + s][0], PAY = { unpaid: 'لم يُدفع', review
 const badge = (k, l) => `<span class="st ${k}">${l}</span>`;
 let sb, me, state = {}, dirty = false;
 
-const ERR = { payment_not_confirmed: 'لا يمكن الانتقال لهذه الحالة قبل تأكيد وصول التحويل.', not_enough_stock: 'المخزون الحالي لا يكفي لإعادة تفعيل الطلب.', unavailable: 'أحد منتجات الطلب لم يعد موجودًا.', order_cancelled: 'الطلب ملغي.', already_processed: 'لا يمكن رفض الدفع بعد بدء تجهيز الطلب.', not_admin: 'هذا الحساب ليس له صلاحية الإدارة.', category_depth: 'الأقسام مستويان فقط: رئيسي وفرعي.', no_variants: 'يجب وجود صف واحد على الأقل في جدول المخزون.', not_found: 'العنصر غير موجود. يرجى تحديث الصفحة.' };
+const ERR = { payment_not_confirmed: 'لا يمكن الانتقال لهذه الحالة قبل تأكيد وصول التحويل.', not_enough_stock: 'المخزون الحالي لا يكفي لإعادة تفعيل الطلب.', unavailable: 'أحد منتجات الطلب لم يعد موجودًا.', order_cancelled: 'الطلب ملغي.', already_processed: 'لا يمكن رفض الدفع بعد بدء تجهيز الطلب.', not_admin: 'هذا الحساب ليس له صلاحية الإدارة.', category_depth: 'الأقسام مستويان فقط: رئيسي وفرعي.', no_variants: 'يجب وجود صف واحد على الأقل في جدول المخزون.', not_found: 'العنصر غير موجود. يرجى تحديث الصفحة.', product_changed: 'تغيّرت ألوان هذا المنتج أو صوره من نافذة أخرى، فلم يُحفظ شيء حتى لا يضيع أي منها. يرجى تحديث الصفحة ثم إعادة التعديل.' };
 function why(e) {
   const m = e?.message || '';
   if (ERR[m]) return ERR[m];
@@ -129,7 +129,7 @@ async function productPage(id) {
   const cs = catTree(await cats()), nw = id === 'new';
   const p = nw ? { visible: true, retail_price: '', variants: [], media: [] } : await ok(sb.from('products').select('*,variants:product_variants(*),media:product_media(*)').eq('id', id).single());
   p.variants.sort((a, b) => a.sort - b.sort); p.media.sort((a, b) => a.sort - b.sort); if (!p.variants.length) p.variants.push(blankV());
-  state.p = p; state.was = p.media.flatMap((m) => [m.url, m.thumb_url]);
+  state.p = p; state.was = p.media.flatMap((m) => [m.url, m.thumb_url]); state.gone = { v: [], m: [] };
   return head(nw ? 'إضافة منتج' : esc(p.name_ar), `${nw ? '' : `<a class="btn line" target="_blank" href="../p/${esc(p.slug)}">عرض في الموقع</a><button class="btn bad" data-act="delp">حذف</button>`}<a class="btn line" href="#products">كل المنتجات</a>`) + `<form data-form="product" novalidate>
   <section class="card"><h2>البيانات</h2><div class="g2">${F('الاسم بالعربية *', 'name_ar', p.name_ar)}${F('الاسم بالإنجليزية', 'name_en', p.name_en, { ltr: 1 })}${F('الوصف بالعربية', 'desc_ar', p.desc_ar, { area: 1 })}${F('الوصف بالإنجليزية', 'desc_en', p.desc_en, { area: 1, ltr: 1 })}${SEL('القسم *', 'category_id', p.category_id, [['', 'اختيار القسم'], ...cs.map((c) => [c.id, (c.parent_id ? '— ' : '') + c.name_ar])])}${F('كود المنتج SKU *', 'sku', p.sku, { ltr: 1 })}${F('رابط المنتج', 'slug', p.slug, { ltr: 1, hint: 'حروف إنجليزية وأرقام وشرطة. يُنشأ تلقائيًا إن تُرك فارغًا.' })}<div>${C('ظاهر في الموقع', 'visible', p.visible)}${C('منتج مميز (يظهر في التشكيلات المميزة)', 'featured', p.featured)}${C('الأكثر مبيعًا (يظهر أولًا في قسم الأكثر مبيعًا، وبعده الأعلى في المبيعات الفعلية)', 'best_seller', p.best_seller)}</div></div></section>
   <section class="card"><h2>الأسعار</h2><div class="g3">${F('سعر القطاعي *', 'retail_price', p.retail_price, { num: 1 })}${F('سعر الجملة للقطعة', 'wholesale_price', p.wholesale_price, { num: 1 })}${F('الحد الأدنى لكمية الجملة', 'wholesale_min_qty', p.wholesale_min_qty, { num: 1 })}${F('سعر العرض (اختياري)', 'sale_price', p.sale_price, { num: 1 })}${F('بداية العرض', 'sale_starts', local(p.sale_starts), { type: 'datetime-local' })}${F('نهاية العرض', 'sale_ends', local(p.sale_ends), { type: 'datetime-local' })}</div></section>
@@ -151,8 +151,9 @@ async function saveProduct(f) {
     let s = v.sku.trim(); if (!s) { let n = 1; do { s = p.variants.length === 1 ? sku + (n > 1 ? '-' + n : '') : `${sku}-${n}`; n++; } while (used.has(s)); used.add(s); }
     return { id: v.id || null, sku: s, color_ar: v.color_ar.trim(), color_en: v.color_en.trim(), color_hex: v.color_ar.trim() ? v.color_hex || '#c5a05d' : '', size: v.size.trim(), stock: int(v.stock) || 0, stock_was: v.id ? v.was ?? int(v.stock) : 0, active: v.active };
   });
+  if (p.variants.some((v) => String(v.stock).trim() ? !/^\d+$/.test(digits(v.stock).trim()) : v.id)) throw new Error('المخزون يُكتب رقمًا صحيحًا في كل صف، و0 عند نفاد الكمية.');
   const colors = new Set(variants.map((v) => v.color_ar));
-  const id = await ok(sb.rpc('admin_save_product', { p: { ...d, sku, id: p.id || null, slug: slugify(d.slug) || slugify(d.name_en) && `${slugify(d.name_en)}-${rid()}` || `${slugify(sku) || 'p'}-${rid()}`, retail_price: retail, wholesale_price: ws, wholesale_min_qty: mn, sale_price: sale, sale_starts: iso(d.sale_starts), sale_ends: iso(d.sale_ends), variants, media: p.media.map((m) => ({ ...m, color_ar: colors.has(m.color_ar) ? m.color_ar : '' })) } }));
+  const id = await ok(sb.rpc('admin_save_product', { p: { ...d, sku, id: p.id || null, slug: slugify(d.slug) || slugify(d.name_en) && `${slugify(d.name_en)}-${rid()}` || `${slugify(sku) || 'p'}-${rid()}`, retail_price: retail, wholesale_price: ws, wholesale_min_qty: mn, sale_price: sale, sale_starts: iso(d.sale_starts), sale_ends: iso(d.sale_ends), variants, removed_variants: state.gone.v, removed_media: state.gone.m, media: p.media.map((m) => ({ ...m, color_ar: colors.has(m.color_ar) ? m.color_ar : '' })) } }));
   const now = new Set(p.media.flatMap((m) => [m.url, m.thumb_url])); await dropFiles(state.was.filter((u) => u && !now.has(u))).catch(() => {});
   dirty = false; toast('تم حفظ المنتج'); if (p.id) render(); else location.hash = 'products/' + id;
 }
@@ -288,8 +289,12 @@ addEventListener('click', (e) => {
   if (d.page) { const f = { orders: state.of, products: state.pf, customers: state.cf }[location.hash.slice(1).split('/')[0]]; f.page += +d.page; return render(); }
   if ('clearimg' in d) { const u = b.closest('[data-up]'); $('[type=hidden]', u).value = ''; $('img', u).hidden = true; b.hidden = true; dirty = true; return; }
   if (d.mm) { const [i, s] = d.mm.split(',').map(Number), m = state.p.media;[m[i], m[i + s]] = [m[i + s], m[i]]; dirty = true; $('#media').innerHTML = mediaHtml(); return; }
-  if (d.mx) { state.p.media.splice(+d.mx, 1); dirty = true; $('#media').innerHTML = mediaHtml(); return; }
-  if (d.vx) { state.p.variants.splice(+d.vx, 1); dirty = true; $('#vars').innerHTML = varsHtml(); return; }
+  if (d.mx || d.vx) return guard(null, async () => {
+    const l = d.mx ? state.p.media : state.p.variants, x = l[+(d.mx || d.vx)];
+    if (x.id && !await ask(d.mx ? 'ستُحذف هذه الصورة من المنتج عند الضغط على حفظ.' : 'سيُحذف هذا الصف ومخزونه عند الضغط على حفظ. لإيقاف بيعه فقط تكفي إزالة علامة «متاح».', 'حذف')) return;
+    if (x.id) state.gone[d.mx ? 'm' : 'v'].push(x.id);
+    l.splice(l.indexOf(x), 1); dirty = true; if (d.mx) $('#media').innerHTML = mediaHtml(); else $('#vars').innerHTML = varsHtml();
+  });
   if (d.sec) { e.preventDefault(); guard(b, async () => { const l = await ok(sb.from('home_sections').select('*').order('sort')), [i, s] = d.sec.split(',').map(Number);[l[i], l[i + s]] = [l[i + s], l[i]]; await ok(sb.from('home_sections').upsert(l.map((x, j) => ({ ...x, sort: j + 1 })))); render(); }); }
 });
 addEventListener('input', (e) => {

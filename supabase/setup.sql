@@ -579,12 +579,17 @@ begin
 end $$;
 
 -- حفظ المنتج بكل تفاصيله مرة واحدة. تعمل بصلاحيات المستخدم نفسه (RLS)، والمخزون يُعدَّل بالفرق حتى لا تضيع طلبات وصلت أثناء التعديل
+-- الحذف لا يحدث بالاستنتاج: أي لون أو مقاس أو صورة محفوظة ولم تصل في الطلب يجب أن تكون مذكورة في removed_variants أو removed_media،
+-- وإلا يُرفض الحفظ كله (صفحة قديمة مفتوحة، أو طلب ناقص). الصفوف الموجودة تُحدَّث في مكانها ولا تُعاد كتابتها.
 create function public.admin_save_product(p jsonb) returns uuid
 language plpgsql security invoker set search_path = '' as $$
 declare v_id uuid := nullif(p->>'id','')::uuid; e jsonb; vid uuid; i int := 0; keep uuid[] := '{}';
+  gone_v uuid[] := array(select jsonb_array_elements_text(coalesce(p->'removed_variants','[]'))::uuid);
+  gone_m uuid[] := array(select jsonb_array_elements_text(coalesce(p->'removed_media','[]'))::uuid);
 begin
   perform private.require_admin();
   set constraints all deferred;
+  if v_id is not null then perform 1 from public.products where id = v_id for update; end if;
   if v_id is null then
     insert into public.products(slug, sku, name_ar, name_en, desc_ar, desc_en, category_id, retail_price, sale_price, sale_starts, sale_ends, wholesale_price, wholesale_min_qty, featured, best_seller, visible)
     values (p->>'slug', p->>'sku', trim(p->>'name_ar'), p->>'name_en', p->>'desc_ar', p->>'desc_en', (p->>'category_id')::uuid, (p->>'retail_price')::numeric, (p->>'sale_price')::numeric,
@@ -605,14 +610,27 @@ begin
     else
       update public.product_variants set sku = e->>'sku', color_ar = trim(e->>'color_ar'), color_en = trim(e->>'color_en'), color_hex = e->>'color_hex', size = trim(e->>'size'),
         stock = greatest(stock + (e->>'stock')::int - (e->>'stock_was')::int, 0), active = (e->>'active')::boolean, sort = i where id = vid and product_id = v_id;
-      if not found then raise exception 'not_found'; end if;
+      if not found then raise exception 'product_changed'; end if;
     end if;
     keep := keep || vid;
   end loop;
-  delete from public.product_variants where product_id = v_id and id <> all(keep);
-  delete from public.product_media where product_id = v_id;
-  insert into public.product_media(product_id, kind, url, thumb_url, color_ar, sort)
-    select v_id, m->>'kind', m->>'url', coalesce(m->>'thumb_url',''), coalesce(m->>'color_ar',''), o from jsonb_array_elements(coalesce(p->'media','[]')) with ordinality t(m,o);
+  if exists (select 1 from public.product_variants where product_id = v_id and id <> all(keep) and id <> all(gone_v)) then raise exception 'product_changed'; end if;
+  delete from public.product_variants where product_id = v_id and id = any(gone_v) and id <> all(keep);
+
+  i := 0; keep := '{}';
+  for e in select * from jsonb_array_elements(coalesce(p->'media','[]')) loop
+    vid := nullif(e->>'id','')::uuid; i := i + 1;
+    if vid is null then
+      insert into public.product_media(product_id, kind, url, thumb_url, color_ar, sort)
+      values (v_id, e->>'kind', e->>'url', coalesce(e->>'thumb_url',''), coalesce(e->>'color_ar',''), i) returning id into vid;
+    else
+      update public.product_media set color_ar = coalesce(e->>'color_ar',''), sort = i where id = vid and product_id = v_id;
+      if not found then raise exception 'product_changed'; end if;
+    end if;
+    keep := keep || vid;
+  end loop;
+  if exists (select 1 from public.product_media where product_id = v_id and id <> all(keep) and id <> all(gone_m)) then raise exception 'product_changed'; end if;
+  delete from public.product_media where product_id = v_id and id = any(gone_m) and id <> all(keep);
   return v_id;
 end $$;
 

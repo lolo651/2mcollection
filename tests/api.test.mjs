@@ -89,3 +89,18 @@ test('تعديل المخزون لا يلغي طلبًا وصل أثناء ال�
   const p = await product('E', { wholesale_price: null, wholesale_min_qty: null }), row = (await A('GET', 'products?id=eq.' + p.id)).j[0], v = (await A('GET', 'product_variants?product_id=eq.' + p.id)).j[0];
   assert.equal((await order([[v.id, 5]], 555)).s, 200); const r = await A('POST', 'rpc/admin_save_product', { p: { ...row, variants: [{ ...v, stock: 60, stock_was: 50 }], media: [] } }); assert.equal(r.s, 200, JSON.stringify(r.j)); assert.equal(await stock(v.id), 55);
 });
+test('حفظ المنتج لا يحذف لونًا أو مقاسًا أو صورة إلا بطلب صريح', async () => {
+  const p = await product('F', {}, [{ size: 'S', color_ar: 'أحمر', stock: 5 }, { size: 'M', color_ar: 'أحمر', stock: 7 }, { size: 'S', color_ar: 'أسود', stock: 9 }]), row = (await A('GET', 'products?id=eq.' + p.id)).j[0];
+  const load = async () => ({ v: (await A('GET', `product_variants?product_id=eq.${p.id}&order=sort`)).j, m: (await A('GET', `product_media?product_id=eq.${p.id}&order=sort`)).j });
+  const save = (v, m, x = {}) => A('POST', 'rpc/admin_save_product', { p: { ...row, variants: v.map((y) => ({ ...y, stock_was: y.was ?? y.stock })), ...(m && { media: m }), ...x } });
+  const refused = async (r) => { assert.equal(r.j.message, 'product_changed'); assert.deepEqual(await load(), was); };
+  assert.equal((await save((await load()).v, ['a', 'b', 'c'].map((x) => ({ kind: 'image', url: `https://x/${x}.webp`, thumb_url: `https://x/${x}-t.webp`, color_ar: 'أحمر' })))).s, 200);
+  let was = await load(); assert.equal(was.v.length, 3); assert.equal(was.m.length, 3);
+  assert.equal((await save(was.v, was.m, { name_ar: 'اسم جديد' })).s, 200); assert.deepEqual(await load(), was);       // تعديل الاسم فقط: نفس الصفوف والمعرّفات والمخزون
+  await refused(await save(was.v.slice(1), was.m)); await refused(await save(was.v, was.m.slice(1)));                    // طلب ناقص
+  await refused(await save(was.v, null)); await refused(await save(was.v, []));                                          // بدون صور
+  await refused(await save([{ ...was.v[0], id: randomUUID() }, ...was.v.slice(1)], was.m));                              // صف غير موجود
+  const o = await product('G'); await refused(await save(was.v.slice(1), was.m, { removed_variants: [o.v[0]] })); assert.equal(await stock(o.v[0]), 50); // معرّف منتج آخر
+  assert.equal((await save(was.v.slice(1), [was.m[2], was.m[0]], { removed_variants: [was.v[0].id], removed_media: [was.m[1].id] })).s, 200);
+  const now = await load(); assert.deepEqual(now.v.map((x) => [x.id, x.stock]), was.v.slice(1).map((x) => [x.id, x.stock])); assert.deepEqual(now.m.map((x) => x.id), [was.m[2].id, was.m[0].id]);
+});
