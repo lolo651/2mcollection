@@ -20,6 +20,11 @@ function why(e) {
   if (e?.code === '23514') return 'قيمة غير مقبولة. يرجى مراجعة الأسعار والكميات: سعر العرض أقل من القطاعي، وسعر الجملة لا يزيد عليه، والحد الأدنى للجملة 2 أو أكثر.';
   if (e?.code === '42501') return 'لا توجد صلاحية لهذا الإجراء. يرجى تسجيل الدخول مرة أخرى.';
   if (/Invalid login/i.test(m)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+  if (/not confirmed/i.test(m)) return 'البريد غير مؤكد في Supabase. يرجى تأكيد الحساب من Authentication > Users.';
+  if (/not authorized/i.test(m) && /email/i.test(m)) return 'Supabase لا يرسل رسائل لهذا البريد لأنه ليس عضوًا في حساب Supabase نفسه.';
+  if (/rate limit|only request this/i.test(m)) return 'أُرسلت رسائل كثيرة. يرجى المحاولة بعد ساعة، أو استخدام آخر رسالة وصلت.';
+  if (/expired|otp/i.test(m)) return 'الرابط انتهت مدته أو استُخدم من قبل. يرجى طلب رابط جديد ونسخه دون فتحه.';
+  if (/different from the old/i.test(m)) return 'هذه هي كلمة المرور الحالية نفسها. يمكن الدخول بها أو كتابة كلمة أخرى.';
   if (/fetch/i.test(m)) return 'تعذر الاتصال. يرجى التحقق من الإنترنت.';
   return m || 'حدث خطأ غير متوقع.';
 }
@@ -231,7 +236,24 @@ P.settings = async (tab = 'brand') => {
 
 /* ---------- حفظ النماذج ---------- */
 const url = (v, l) => { if (v && !/^https?:\/\//i.test(v)) throw new Error(`${l}: الرابط يبدأ بـ https://`); return v; };
+/* يقبل رابط رسالة Supabase كما هو (دون فتحه)، أو عنوان الصفحة التي فتحها الرابط */
+async function useRecoveryLink(text) {
+  let u; try { u = new URL(text.trim()); if (/(^|\.)google\./.test(u.hostname) && u.searchParams.get('q')) u = new URL(u.searchParams.get('q')); } catch { throw new Error('يرجى لصق الرابط كاملًا كما هو في الرسالة.'); }
+  const h = new URLSearchParams(u.hash.slice(1)), token = u.searchParams.get('token_hash') || u.searchParams.get('token');
+  if (h.get('error_description')) throw new Error('otp expired');
+  if (h.get('access_token') && h.get('type') === 'recovery') return ok(sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') }));
+  if (!token || u.searchParams.get('type') !== 'recovery') throw new Error('هذا ليس رابط تغيير كلمة المرور.');
+  return ok(sb.auth.verifyOtp({ token_hash: token, type: 'recovery' }));
+}
+async function setPassword(f) {
+  const a = f.pw.value, b = f.pw2.value;
+  if (a !== a.trim()) throw new Error('يرجى حذف المسافة من أول كلمة المرور أو آخرها.'); if (a.length < 10) throw new Error('كلمة المرور 10 أحرف على الأقل.'); if (a !== b) throw new Error('كلمتا المرور غير متطابقتين.');
+  await ok(sb.auth.updateUser({ password: a }));
+}
 const FORMS = {
+  async forgot(f) { const { email } = vals(f); await ok(sb.auth.resetPasswordForEmail(email, location.protocol.startsWith('http') ? { redirectTo: location.origin + location.pathname } : {})); toast('إذا كان الحساب موجودًا فستصل الرسالة خلال دقائق.'); },
+  async recover(f) { await useRecoveryLink(f.link.value); f.reset(); newPassword(); },
+  async newpw(f) { await setPassword(f); toast('تم تغيير كلمة المرور'); await start(); },
   async login(f) { const d = vals(f); await ok(sb.auth.signInWithPassword({ email: d.email, password: f.password.value })); await start(); },
   product: saveProduct,
   async status(f) {
@@ -253,7 +275,7 @@ const FORMS = {
   async zones(f) { const l = $$('tr[data-code]', f).map((r) => ({ ...state.zones.find((z) => z.code === r.dataset.code), fee: num($('[name=fee]', r).value), days: $('[name=days]', r).value.trim(), active: $('[name=active]', r).checked })); await ok(sb.from('shipping_zones').upsert(l)); toast('تم حفظ أسعار الشحن'); },
   async settings(f) {
     const k = f.dataset.k, d = vals(f); let v = d;
-    if (k === 'account') { if (d.pw.length < 10) throw new Error('كلمة المرور 10 أحرف على الأقل.'); if (d.pw !== d.pw2) throw new Error('كلمتا المرور غير متطابقتين.'); await ok(sb.auth.updateUser({ password: d.pw })); f.reset(); return toast('تم تغيير كلمة المرور'); }
+    if (k === 'account') { await setPassword(f); f.reset(); return toast('تم تغيير كلمة المرور'); }
     if (k === 'brand') { const colors = {}; for (const x in d) if (x.startsWith('c_')) colors[x.slice(2)] = d[x]; v = { name_ar: d.name_ar, name_en: d.name_en, tagline_ar: d.tagline_ar, tagline_en: d.tagline_en, logo_url: d.logo_url, colors }; }
     if (k === 'social') { url(d.facebook, 'Facebook'); url(d.instagram, 'Instagram'); d.whatsapp = digits(d.whatsapp); }
     if (k === 'company') url(d.maps_url, 'Google Maps');
@@ -276,6 +298,8 @@ const ACT = {
   csvtop() { csv('top-products', [['المنتج', 'الكمية', 'منها جملة', 'المبيعات'], ...state.rep.top_products.map((p) => [p.name_ar, p.qty, p.wholesale_qty || 0, p.revenue])]); },
   csvdaily() { csv('daily-sales', [['اليوم', 'الطلبات', 'المدفوع'], ...state.rep.daily.map((d) => [d.day, d.orders, d.revenue])]); },
   menu() { $('.side').classList.toggle('on'); },
+  forgot() { forgot($('.login [name=email]')?.value.trim()); },
+  tologin() { login(); },
   async logout() { await sb.auth.signOut(); location.hash = ''; login(); }
 };
 
@@ -336,7 +360,13 @@ async function render(fresh) {
   catch (e) { console.error(e); if (my === rs) m.innerHTML = `<p class="empty">${esc(why(e))}</p>`; }
   const { count } = await sb.from('orders').select('id', { count: 'exact', head: true }).eq('payment_status', 'review').neq('status', 'cancelled'); const b = $('#rv'); if (b) { b.textContent = count || ''; b.hidden = !count; }
 }
-function login(msg = '') { me = null; $('#app').innerHTML = `<div class="login"><form data-form="login"><img src="../assets/img/logo-160.webp" width="112" height="112" alt=""><h1>لوحة التحكم</h1>${msg ? `<p class="bad" role="alert">${esc(msg)}</p>` : ''}${F('البريد الإلكتروني', 'email', '', { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}${F('كلمة المرور', 'password', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="current-password"' })}<button class="btn">دخول</button></form></div>`; }
+function login(msg = '') { me = null; $('#app').innerHTML = `<div class="login"><form data-form="login"><img src="../assets/img/logo-160.webp" width="112" height="112" alt=""><h1>لوحة التحكم</h1>${msg ? `<p class="bad" role="alert">${esc(msg)}</p>` : ''}${F('البريد الإلكتروني', 'email', '', { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}${F('كلمة المرور', 'password', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="current-password"' })}<button class="btn">دخول</button><button type="button" class="btn line" data-act="forgot">نسيت كلمة المرور</button></form></div>`; }
+const LOGO = '<img src="../assets/img/logo-160.webp" width="112" height="112" alt="">';
+function forgot(email = '') {
+  $('#app').innerHTML = `<div class="login"><div class="stack2">${LOGO}<h1>تغيير كلمة المرور</h1><form data-form="forgot">${F('البريد الإلكتروني', 'email', email, { type: 'email', ltr: 1, req: 1, at: 'autocomplete="username"' })}<button class="btn">إرسال رابط إلى البريد</button></form>
+    <form data-form="recover" id="step2"><p class="hint">من الرسالة: ضغطة مطولة أو كليك يمين على الرابط ثم نسخ الرابط، دون فتحه.</p>${F('الرابط المنسوخ من الرسالة', 'link', '', { ltr: 1, req: 1, at: 'autocomplete="off"' })}<button class="btn">متابعة</button></form><button type="button" class="btn line" data-act="tologin">رجوع للدخول</button></div></div>`;
+}
+function newPassword() { $('#app').innerHTML = `<div class="login"><form data-form="newpw">${LOGO}<h1>كلمة مرور جديدة</h1>${F('كلمة المرور الجديدة', 'pw', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="new-password"', hint: '10 أحرف على الأقل' })}${F('تأكيد كلمة المرور', 'pw2', '', { type: 'password', ltr: 1, req: 1, at: 'autocomplete="new-password"' })}<button class="btn">حفظ ودخول</button></form></div>`; }
 async function start() {
   const { data } = await sb.auth.getUser(); if (!data?.user) return login();
   if (!(await sb.from('admin_users').select('user_id').maybeSingle()).data) { await sb.auth.signOut(); return login('هذا الحساب ليس له صلاحية الإدارة.'); }
@@ -345,4 +375,4 @@ async function start() {
   render(true);
 }
 if (!cfg.supabaseUrl) $('#app').innerHTML = '<div class="login"><p>لم يتم ربط قاعدة البيانات بعد (ملف config.js).</p></div>';
-else { sb = createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { storageKey: '2m-admin' } }); start(); }
+else { const recovering = /[#&]type=recovery\b/.test(location.hash); sb = createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { storageKey: '2m-admin' } }); sb.auth.getSession().then(({ data }) => recovering && data.session ? newPassword() : start()); }
