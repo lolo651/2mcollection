@@ -686,8 +686,8 @@ create policy "2m receipts admin read" on storage.objects for select to authenti
 insert into public.settings(key, value) values
  ('brand', '{"name_ar":"2M COLLECTION","name_en":"2M COLLECTION","tagline_ar":"أناقتك تبدأ من التفاصيل","tagline_en":"Elegance is in the details.","logo_url":"","colors":{"ivory":"#F8F5EE","burgundy":"#430F1C","gold":"#C5A05D","champagne":"#E7D2B5","espresso":"#30251F"}}'),
  ('announcement', '{"visible":false,"text_ar":"","text_en":""}'),
- ('company', '{"address_ar":"","address_en":"","maps_url":"","hours_ar":"","hours_en":"","phone":"","email":""}'),
- ('social', '{"facebook":"","instagram":"","whatsapp":""}'),
+ ('company', '{"address_ar":"","address_en":"","maps_url":"","hours_ar":"","hours_en":"","phone":"01226635357","email":""}'),
+ ('social', '{"facebook":"","instagram":"","whatsapp":"01226635357"}'),
  ('payment', '{"instapay":{"enabled":false,"account":"","name":"","link":""},"vodafone_cash":{"enabled":false,"account":"","name":""},"note_ar":"","note_en":""}'),
  ('shipping', '{"free_enabled":false,"free_threshold":null,"free_zones":[]}'),
  ('wholesale', '{"scope":"product"}'),
@@ -737,6 +737,7 @@ update public.pages set body_ar = $t$نشحن إلى جميع محافظات م�
 
 ## متابعة الطلب
 - يمكن معرفة حالة الطلب من صفحة «متابعة الطلب» برقم الطلب ورقم الهاتف.
+- للاستفسار عن الطلب: اتصال أو واتساب على {phone}.
 
 ## استلام الطلب
 - يُرجى التأكد من صحة رقم الهاتف والعنوان قبل تأكيد الطلب.
@@ -756,6 +757,7 @@ update public.pages set body_ar = $t$نشحن إلى جميع محافظات م�
 
 ## Tracking
 - You can check your order on the Track order page with your order number and phone number.
+- Questions about your order? Call or WhatsApp us on {phone}.
 
 ## Receiving your order
 - Please check that your phone number and address are correct before you confirm.
@@ -779,7 +781,7 @@ update public.pages set body_ar = $t$تطبق هذه السياسة وفقًا �
 - المنتج الذي تلف بسبب سوء الاستخدام لا يُقبل استرجاعه.
 
 ## طريقة تقديم الطلب
-- يُرجى التواصل معنا من صفحة «تواصل معنا» مع ذكر رقم الطلب والسبب.
+- يُرجى التواصل معنا بالاتصال أو واتساب على {phone} مع ذكر رقم الطلب والسبب.
 - عند وجود عيب أو خطأ، تساعد الصور الواضحة للمنتج في سرعة المراجعة.
 
 ## استرداد المبلغ
@@ -801,7 +803,7 @@ update public.pages set body_ar = $t$تطبق هذه السياسة وفقًا �
 - Products damaged by misuse cannot be returned.
 
 ## How to ask for a return
-- Please contact us through the Contact us page with your order number and the reason.
+- Please call or WhatsApp us on {phone} with your order number and the reason.
 - If there is a defect or a mistake, clear photos of the product help us review it faster.
 
 ## Refunds
@@ -830,7 +832,7 @@ update public.pages set body_ar = $t$توضح هذه الصفحة البيانا
 - قد نستخدم أداة قياس الإعلانات من Meta، ولا تعمل إلا بعد الموافقة عليها من الشريط الذي يظهر في الموقع.
 
 ## حقوقك
-- يمكن طلب الاطلاع على بياناتك أو تصحيحها أو حذفها من صفحة «تواصل معنا». قد نحتفظ بسجلات البيع للمدة التي يتطلبها القانون.$t$, body_en = $t$This page explains the data we need to handle your order and how we use it.
+- يمكن طلب الاطلاع على بياناتك أو تصحيحها أو حذفها بالاتصال أو واتساب على {phone}. قد نحتفظ بسجلات البيع للمدة التي يتطلبها القانون.$t$, body_en = $t$This page explains the data we need to handle your order and how we use it.
 
 ## Data we collect
 - Order details: name, phone number, governorate, city, address, notes and the products you order.
@@ -852,7 +854,7 @@ update public.pages set body_ar = $t$توضح هذه الصفحة البيانا
 - We may use an advertising measurement tool from Meta. It runs only if you accept it in the notice shown on the site.
 
 ## Your rights
-- You can ask to see, correct or delete your data through the Contact us page. We may keep sales records for as long as the law requires.$t$, visible = true
+- You can ask to see, correct or delete your data by calling or messaging us on WhatsApp on {phone}. We may keep sales records for as long as the law requires.$t$, visible = true
  where slug = 'privacy' and body_ar = '' and body_en = '';
 update public.pages set body_ar = $t$تنظم هذه الشروط استخدام متجر 2M COLLECTION والشراء منه. تأكيد الطلب يعني الموافقة عليها، وعلى سياسات الشحن والاستبدال والخصوصية.
 
@@ -869,7 +871,7 @@ update public.pages set body_ar = $t$تنظم هذه الشروط استخدام
 - إذا تعذر توفير منتج بعد الدفع، نتواصل لاختيار بديل أو رد المبلغ كاملًا.
 
 ## إلغاء الطلب
-- يمكن طلب الإلغاء قبل الشحن من صفحة «تواصل معنا»، ويُرد أي مبلغ مدفوع.
+- يمكن طلب الإلغاء قبل الشحن بالاتصال أو واتساب على {phone}، ويُرد أي مبلغ مدفوع.
 - بعد الاستلام تُطبق سياسة الاستبدال والاسترجاع.
 
 ## استخدام الموقع
@@ -892,7 +894,7 @@ update public.pages set body_ar = $t$تنظم هذه الشروط استخدام
 - If we cannot supply a product after you have paid, we contact you to choose an alternative or give you a full refund.
 
 ## Cancelling an order
-- You can ask to cancel before the order is shipped through the Contact us page, and any amount paid is refunded.
+- You can ask to cancel before the order is shipped by calling or messaging us on WhatsApp on {phone}, and any amount paid is refunded.
 - After delivery, the exchanges and returns policy applies.
 
 ## Using the site

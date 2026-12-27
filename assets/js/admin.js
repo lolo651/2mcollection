@@ -207,7 +207,7 @@ P.homepage = async () => {
 };
 P.pages = async () => {
   const l = await ok(sb.from('pages').select('*').order('sort'));
-  return head('الصفحات والسياسات') + `<p class="muted" style="margin-bottom:14px">الصفحة لا تظهر في الموقع إلا بعد كتابة محتواها وتفعيل «ظاهرة». للتنسيق: سطر فارغ بين الفقرات، و## قبل العنوان الفرعي، و- قبل عناصر القائمة.</p><section class="card">${l.map((p) => rowForm('pages', { ...p, id: p.slug }, esc(p.title_ar) + ' ' + (p.visible ? '' : badge('', 'غير منشورة')), F('العنوان بالعربية', 'title_ar', p.title_ar) + F('العنوان بالإنجليزية', 'title_en', p.title_en, { ltr: 1 }) + F('المحتوى بالعربية', 'body_ar', p.body_ar, { area: 1, rows: 12 }) + F('المحتوى بالإنجليزية', 'body_en', p.body_en, { area: 1, rows: 12, ltr: 1 }) + C('ظاهرة في الموقع', 'visible', p.visible), false)).join('')}</section>`;
+  return head('الصفحات والسياسات') + `<p class="muted" style="margin-bottom:14px">الصفحة لا تظهر في الموقع إلا بعد كتابة محتواها وتفعيل «ظاهرة». للتنسيق: سطر فارغ بين الفقرات، و## قبل العنوان الفرعي، و- قبل عناصر القائمة. الرمز <bdi>{phone}</bdi> يعرض رقم الهاتف من «بيانات الشركة»، ويتغير معه.</p><section class="card">${l.map((p) => rowForm('pages', { ...p, id: p.slug }, esc(p.title_ar) + ' ' + (p.visible ? '' : badge('', 'غير منشورة')), F('العنوان بالعربية', 'title_ar', p.title_ar) + F('العنوان بالإنجليزية', 'title_en', p.title_en, { ltr: 1 }) + F('المحتوى بالعربية', 'body_ar', p.body_ar, { area: 1, rows: 12 }) + F('المحتوى بالإنجليزية', 'body_en', p.body_en, { area: 1, rows: 12, ltr: 1 }) + C('ظاهرة في الموقع', 'visible', p.visible), false)).join('')}</section>`;
 };
 P.shipping = async () => {
   const [zs, s] = await Promise.all([zones(), setting('shipping')]); state.zones = zs;

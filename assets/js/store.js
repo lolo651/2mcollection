@@ -25,7 +25,10 @@ const safeUrl = (u) => { u = String(u || '').trim(); return /^https?:\/\//i.test
 const pic = (u) => /^assets\/[\w./-]+$/.test(u || '') && !u.includes('..') ? u : safeUrl(u); // صور الموقع المرفقة أو روابط الصور المرفوعة
 const link = (u) => { u = String(u || '').trim(); return !u ? '' : safeUrl(u) || (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(u) ? '' : href(u)); };
 const waNum = () => { const d = digits(S.social?.whatsapp).replace(/\D/g, ''); return /^01\d{9}$/.test(d) ? '2' + d : d; };
+const telHref = (n) => { const d = digits(n).replace(/[^\d+]/g, ''); return 'tel:' + (/^01\d{9}$/.test(d) ? '+2' + d : d); };
 const wa = (text) => `https://wa.me/${waNum()}?text=${encodeURIComponent(text)}`;
+/* {phone} في نصوص الصفحات يعرض رقم الهاتف المكتوب في بيانات الشركة */
+const phoneLink = () => S.company?.phone ? `<a dir="ltr" href="${esc(telHref(S.company.phone))}">${esc(S.company.phone)}</a>` : `<a href="${href('contact')}">${t('contact')}</a>`;
 const errText = (e, v) => t(TEXTS['e_' + e?.message] ? 'e_' + e.message : e?.message === 'load_error' ? 'load_error' : 'e_generic', v);
 const norm = (s) => digits(s).toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
@@ -124,7 +127,7 @@ function shell(body) {
   <footer><div class="wrap foot"><div class="fbrand"><span class="fname" dir="ltr">${esc(L(S.brand, 'name') || '2M COLLECTION')}</span><p>${esc(L(S.brand, 'tagline'))}</p></div>
     <div><h2>${t('shop')}</h2><ul>${nav}</ul></div>
     <div><h2>${t('help')}</h2><ul><li><a href="${href('track')}">${t('track')}</a></li><li><a href="${href('contact')}">${t('contact')}</a></li>${DB.pages.map((p) => `<li><a href="${href('page/' + p.slug)}">${esc(L(p, 'title'))}</a></li>`).join('')}</ul></div>
-    <div><h2>${t('contact')}</h2><ul>${co.phone ? `<li><a dir="ltr" href="tel:${esc(digits(co.phone).replace(/[^\d+]/g, ''))}">${esc(co.phone)}</a></li>` : ''}${L(co, 'address') ? `<li>${esc(L(co, 'address'))}</li>` : ''}${L(co, 'hours') ? `<li>${esc(L(co, 'hours'))}</li>` : ''}${soc ? `<li class="soc">${soc}</li>` : ''}</ul></div>
+    <div><h2>${t('contact')}</h2><ul>${co.phone ? `<li><a dir="ltr" href="${esc(telHref(co.phone))}">${esc(co.phone)}</a></li>` : ''}${L(co, 'address') ? `<li>${esc(L(co, 'address'))}</li>` : ''}${L(co, 'hours') ? `<li>${esc(L(co, 'hours'))}</li>` : ''}${soc ? `<li class="soc">${soc}</li>` : ''}</ul></div>
   </div><p class="copy wrap">© ${new Date().getFullYear()} ${esc(L(S.brand, 'name') || '2M COLLECTION')}</p></footer>
   ${waNum() && !['cart', 'checkout', 'order'].includes(route.name) ? `<a class="wa" href="${esc(wa(''))}" target="_blank" rel="noopener" aria-label="${t('whatsapp')}"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 20.2 5 16.4a8.4 8.4 0 1 1 3 2.8l-4.2 1Z"/><path d="M9 8.2c-.9 1-.4 2.6 1.4 4.6 2 1.900 3.700 2.300 4.600 1.300.5-.5.400-1-.1-1.300l-1.300-.7-.9.8c-.9-.3-1.700-1.100-2-2l.8-.9-.7-1.400c-.3-.7-1.200-1-1.800-.4Z"/></svg></a>` : ''}`;
 }
@@ -357,12 +360,12 @@ V.track = () => `<div class="wrap page narrow"><h1>${t('track')}</h1><p class="l
 V.page = () => {
   const p = DB.pages.find((x) => x.slug === route.slug); if (!p) return V.nf();
   const fees = p.slug === 'shipping' && DB.zones.some((z) => z.fee != null) ? `<h2>${t('fees_title')}</h2><table><thead><tr><th>${t('governorate')}</th><th>${t('shipping')}</th><th>${t('days')}</th></tr></thead><tbody>${DB.zones.filter((z) => z.fee != null).map((z) => `<tr><td>${esc(L(z, 'name'))}</td><td>${money(z.fee)}</td><td>${esc(z.days)}</td></tr>`).join('')}</tbody></table>` : '';
-  return `<div class="wrap page narrow prose"><h1>${esc(L(p, 'title'))}</h1>${richText(L(p, 'body'))}${fees}</div>`;
+  return `<div class="wrap page narrow prose"><h1>${esc(L(p, 'title'))}</h1>${richText(L(p, 'body')).replaceAll('{phone}', phoneLink())}${fees}</div>`;
 };
 V.contact = () => {
   const c = S.company || {}, so = S.social || {}, r = [];
   if (waNum()) r.push([t('whatsapp'), `<a href="${esc(wa(''))}" target="_blank" rel="noopener" dir="ltr">${esc(so.whatsapp)}</a>`]);
-  if (c.phone) r.push([t('phone'), `<a dir="ltr" href="tel:${esc(digits(c.phone).replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a>`]);
+  if (c.phone) r.push([t('phone'), `<a dir="ltr" href="${esc(telHref(c.phone))}">${esc(c.phone)}</a>`]);
   if (c.email) r.push([t('email'), `<a dir="ltr" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`]);
   if (L(c, 'address')) r.push([t('address').replace(' التفصيلي', '').replace('Detailed address', 'Address'), esc(L(c, 'address'))]);
   if (safeUrl(c.maps_url)) r.push([t('map'), `<a href="${esc(safeUrl(c.maps_url))}" target="_blank" rel="noopener">Google Maps</a>`]);
