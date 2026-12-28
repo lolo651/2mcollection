@@ -398,7 +398,7 @@ function track(ev, data) { if (pixelOn) window.fbq('track', ev, data); }
 function pixel() {
   if (!pixelId() || pixelOn || route.name === 'order') return;
   const c = store.get('2m_consent', null);
-  if (c === null) { if (!$('#consent')) { const d = document.createElement('div'); d.id = 'consent'; d.setAttribute('role', 'region'); d.innerHTML = `<p>${t('consent')}</p><button class="btn" data-consent="1">${t('accept')}</button><button class="btn line" data-consent="0">${t('decline')}</button>`; document.body.append(d); } return; }
+  if (c === null) { if (!$('#consent')) { const d = document.createElement('div'); d.id = 'consent'; d.setAttribute('role', 'region'); d.innerHTML = `<p>${t('consent')}</p><button class="btn" data-consent="1">${t('accept')}</button><button class="btn line" data-consent="0">${t('decline')}</button>`; document.body.append(d); /* زر واتساب يرتفع فوق شريط الموافقة */ new ResizeObserver(() => document.body.style.setProperty('--consent', d.offsetHeight + 'px')).observe(d); } return; }
   if (!c) return;
   const f = window.fbq = function () { f.callMethod ? f.callMethod(...arguments) : f.queue.push(arguments); }; window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
   f.disablePushState = true;
