@@ -63,6 +63,10 @@ await writeFile(join(out, '_headers'), `/*
   Cache-Control: public, max-age=604800
 `);
 
+/* قبل الإطلاق يمر كل طلب على functions/_middleware.js (كلمة مرور). بعد SITE_OPEN=yes تمر صفحات المنتجات فقط، والباقي ملفات ثابتة */
+const open = process.env.SITE_OPEN === 'yes';
+await writeFile(join(out, '_routes.json'), JSON.stringify({ version: 1, include: open ? ['/p/*', '/en/p/*'] : ['/*'], exclude: [] }));
+
 const map = [];
 async function page(path, make, { index = true, lastmod } = {}) {
   for (const l of ['ar', 'en']) {
@@ -104,4 +108,4 @@ for (const [k, ar, en] of [['offers', 'العروض', 'Offers'], ['search', 'ب�
 await writeFile(join(out, '404.html'), tpl.replace(/<base href="[^"]*">/, () => `<base href="${base}">`));
 await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${map.map((m) => `<url><loc>${esc(m.loc)}</loc>${m.lastmod ? `<lastmod>${m.lastmod}</lastmod>` : ''}${['ar', 'en'].map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${esc(url(x, m.path))}"/>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 await writeFile(join(out, 'robots.txt'), `User-agent: *\nDisallow: ${base}admin/\n\nSitemap: ${site}sitemap.xml\n`);
-console.log(`dist: ${products.length} منتج، ${map.length} رابط في sitemap`);
+console.log(`dist: ${products.length} منتج، ${map.length} رابط في sitemap، ${open ? 'الموقع مفتوح للزوار' : 'نسخة تجريبية مغلقة'}`);
