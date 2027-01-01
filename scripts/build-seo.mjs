@@ -92,7 +92,9 @@ await writeFile(join(root, '404.html'), html('ar', '<title>الصفحة غير �
 /* بنية sitemaps.org الأساسية فقط. روابط اللغات (hreflang) موجودة في كل صفحة، ووجودها هنا يجعل المتصفح يعرض الملف كنص متصل */
 const locs = map.map((m) => url(m.l, m.path));
 if (new Set(locs).size !== locs.length || map.some((m) => !/^\d{4}-\d{2}-\d{2}$/.test(m.lastmod))) throw new Error('sitemap: رابط مكرر أو تاريخ غير صحيح');
-await writeFile(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map((m, i) => `  <url>\n    <loc>${esc(locs[i])}</loc>\n    <lastmod>${m.lastmod}</lastmod>\n  </url>`).join('\n')}\n</urlset>\n`);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map((m, i) => `  <url>\n    <loc>${esc(locs[i])}</loc>\n    <lastmod>${m.lastmod}</lastmod>\n  </url>`).join('\n')}\n</urlset>\n`;
+/* نسخة مطابقة باسم آخر لأن Search Console يرفض قراءة sitemap.xml على github.io رغم سلامته */
+for (const f of ['sitemap.xml', 'sitemap-2m.xml']) await writeFile(join(root, f), sitemap);
 /* تقرأ محركات البحث robots.txt من جذر النطاق فقط، فلا أثر لهذا الملف ما دام الموقع داخل /2mcollection/، ويعمل عند الانتقال إلى نطاق خاص */
 await writeFile(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
 console.log(`${map.length} رابط في sitemap.xml، منها ${ready.length} منتج. منتجات ظاهرة بدون وصف أو صورة: ${prods.filter(inShop).length - ready.length}`);
