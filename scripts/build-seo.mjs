@@ -89,7 +89,10 @@ for (const l of ['ar', 'en']) {
   await save(l, 'p', html(l, t('المنتجات', 'Products'))); await save(l, 'offers', html(l, t('العروض', 'Offers')));
 }
 await writeFile(join(root, '404.html'), html('ar', '<title>الصفحة غير موجودة | 2M COLLECTION</title>\n<meta name="robots" content="noindex">'));
-await writeFile(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${map.map((m) => `<url><loc>${esc(url(m.l, m.path))}</loc><lastmod>${m.lastmod}</lastmod>${[['ar', 'ar'], ['en', 'en'], ['x-default', 'ar']].map(([h, l]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${esc(url(l, m.path))}"/>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
+/* بنية sitemaps.org الأساسية فقط. روابط اللغات (hreflang) موجودة في كل صفحة، ووجودها هنا يجعل المتصفح يعرض الملف كنص متصل */
+const locs = map.map((m) => url(m.l, m.path));
+if (new Set(locs).size !== locs.length || map.some((m) => !/^\d{4}-\d{2}-\d{2}$/.test(m.lastmod))) throw new Error('sitemap: رابط مكرر أو تاريخ غير صحيح');
+await writeFile(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map((m, i) => `  <url>\n    <loc>${esc(locs[i])}</loc>\n    <lastmod>${m.lastmod}</lastmod>\n  </url>`).join('\n')}\n</urlset>\n`);
 /* تقرأ محركات البحث robots.txt من جذر النطاق فقط، فلا أثر لهذا الملف ما دام الموقع داخل /2mcollection/، ويعمل عند الانتقال إلى نطاق خاص */
 await writeFile(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
 console.log(`${map.length} رابط في sitemap.xml، منها ${ready.length} منتج. منتجات ظاهرة بدون وصف أو صورة: ${prods.filter(inShop).length - ready.length}`);
