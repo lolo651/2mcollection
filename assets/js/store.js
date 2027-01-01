@@ -47,6 +47,10 @@ const richText = (s) => String(s || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).
 }).join('');
 
 const I = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* روابط السوشيال من إعدادات لوحة التحكم، بترتيب ظهورها */
+const SOCIAL = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']];
+const tiktokIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-inline-end:6px"><path d="M16.5 2h-3.400v13.400a2.800 2.800 0 1 1-2.800-2.800c.3 0 .6 0 .8.1V9.200a6.300 6.300 0 1 0 5.400 6.200V8.600a8 8 0 0 0 4.500 1.400V6.600a4.600 4.600 0 0 1-4.500-4.600Z"/></svg>';
+const socialLabel = (k, l) => (k === 'tiktok' ? `<span style="white-space:nowrap">${tiktokIcon}${l}</span>` : l);
 const icon = {
   search: I('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'), heart: I('<path d="M12 20S4 15.2 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15.2 12 20 12 20Z"/>'),
   bag: I('<path d="M5 8h14l1 12.5H4L5 8Z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>'), menu: I('<path d="M3.5 7h17M3.5 12h17M3.5 17h17"/>'), x: I('<path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/>'),
@@ -122,7 +126,7 @@ function shell(body) {
   const nav = DB.top.map((c) => `<li><a href="${href('c/' + c.slug)}"${route.slug === c.slug ? ' aria-current="page"' : ''}>${esc(L(c, 'name'))}</a></li>`).join('');
   const hasOffers = DB.products.some((p) => p.onSale);
   const n = cart.reduce((a, i) => a + i.qty, 0), so = S.social || {}, co = S.company || {};
-  const soc = [['facebook', 'Facebook'], ['instagram', 'Instagram']].filter(([k]) => safeUrl(so[k])).map(([k, l]) => `<a href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${l}</a>`).join('');
+  const soc = SOCIAL.filter(([k]) => safeUrl(so[k])).map(([k, l]) => `<a href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${socialLabel(k, l)}</a>`).join('');
   const an = S.announcement?.visible && L(S.announcement, 'text');
   const other = `<a class="lang" href="${esc(otherLang())}" data-lang lang="${lang === 'ar' ? 'en' : 'ar'}"><span class="full">${lang === 'ar' ? 'English' : 'العربية'}</span><span class="abbr" aria-hidden="true">${lang === 'ar' ? 'EN' : 'ع'}</span></a>`;
   return `<a class="skip" href="${esc(location.pathname)}#main">${t('skip')}</a>
@@ -175,7 +179,7 @@ V.home = () => DB.home.map((s) => {
   }
   if (s.type === 'about') return `<section class="about${s.image_url ? ' has' : ''}"><div class="wrap">${s.image_url ? `<img src="${esc(pic(s.image_url))}" alt="${esc(ttl)}" loading="lazy">` : ''}<div><h2>${esc(ttl)}</h2>${richText(sub)}${DB.pages.some((p) => p.slug === 'about') ? `<a class="btn line" href="${href('page/about')}">${esc(L(DB.pages.find((p) => p.slug === 'about'), 'title'))}</a>` : ''}</div></div></section>`;
   if (s.type === 'info') { const sh = S.shipping || {}; return `<section class="wrap sec">${head(ttl)}${lead}<ul class="info"><li>${t('info_ship')}</li>${sh.free_enabled && +sh.free_threshold && !sh.free_zones?.length ? `<li>${t('info_free', { p: money(+sh.free_threshold) })}</li>` : ''}<li>${t('info_pay')}</li><li>${t('info_wholesale')}</li></ul></section>`; }
-  if (s.type === 'social') { const so = S.social || {}, l = ['facebook', 'instagram'].filter((k) => safeUrl(so[k])); return l.length ? `<section class="wrap sec social">${head(ttl)}${lead}<p>${l.map((k) => `<a class="btn line" href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${k === 'facebook' ? 'Facebook' : 'Instagram'}</a>`).join(' ')}</p></section>` : ''; }
+  if (s.type === 'social') { const so = S.social || {}, l = SOCIAL.filter(([k]) => safeUrl(so[k])); return l.length ? `<section class="wrap sec social">${head(ttl)}${lead}<p>${l.map(([k, n]) => `<a class="btn line" href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener">${socialLabel(k, n)}</a>`).join(' ')}</p></section>` : ''; }
   return '';
 }).join('') + `<section class="wrap sec prose seo">${seoText(HOME[lang].body)}</section>`;
 function hero() {
@@ -385,7 +389,7 @@ V.contact = () => {
   if (L(c, 'address')) r.push([t('address').replace(' التفصيلي', '').replace('Detailed address', 'Address'), esc(L(c, 'address'))]);
   if (safeUrl(c.maps_url)) r.push([t('map'), `<a href="${esc(safeUrl(c.maps_url))}" target="_blank" rel="noopener">Google Maps</a>`]);
   if (L(c, 'hours')) r.push([t('hours'), esc(L(c, 'hours'))]);
-  for (const k of ['facebook', 'instagram']) if (safeUrl(so[k])) r.push([k === 'facebook' ? 'Facebook' : 'Instagram', `<a href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener" dir="ltr">${esc(so[k].replace(/^https?:\/\/(www\.)?/, ''))}</a>`]);
+  for (const [k, l] of SOCIAL) if (safeUrl(so[k])) r.push([socialLabel(k, l), `<a href="${esc(safeUrl(so[k]))}" target="_blank" rel="noopener" dir="ltr">${esc(so[k].replace(/^https?:\/\/(www\.)?/, ''))}</a>`]);
   return `<div class="wrap page narrow"><h1>${t('contact')}</h1><p class="lead">${esc(seoFor('contact', lang).lead)}</p>${r.length ? `<dl class="contact">${r.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : `<p class="empty">${t('contact_empty')}</p>`}</div>`;
 };
 V.nf = () => { route.nf = true; return `<div class="wrap page"><h1>${t('not_found')}</h1><p class="mid"><a class="btn" href="${href()}">${t('home')}</a></p></div>`; };
@@ -415,7 +419,7 @@ function seo() {
   for (const [k, v] of Object.entries({ card: 'summary_large_image', title: ttl, description: desc, image: img })) add('meta', { name: 'twitter:' + k, content: v });
   const home = abs('', 'ar'), org = home + '#store', trail = p ? [...catPath(p.cat), [L(p, 'name'), path]] : c ? catPath(c) : path ? [[x?.h1 || L(o, 'title') || L(o, 'name') || t(named), path]] : [];
   if (route.name === 'home') {
-    const co = S.company || {}, tel = digits(co.phone).replace(/\D/g, ''), so = [S.social?.facebook, S.social?.instagram].map(safeUrl).filter(Boolean);
+    const co = S.company || {}, tel = digits(co.phone).replace(/\D/g, ''), so = SOCIAL.map(([k]) => safeUrl(S.social?.[k])).filter(Boolean);
     ld({ '@type': 'OnlineStore', '@id': org, name: brand, url: home, description: desc, logo: safeUrl(S.brand?.logo_url) || new URL('assets/img/logo.webp', document.baseURI).href, image: share, slogan: L(S.brand, 'tagline'), areaServed: { '@type': 'Country', name: 'Egypt' }, currenciesAccepted: 'EGP',
       ...(tel && { telephone: /^01\d{9}$/.test(tel) ? '+2' + tel : tel, contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: /^01\d{9}$/.test(tel) ? '+2' + tel : tel, areaServed: 'EG', availableLanguage: ['ar', 'en'] } }), ...(co.email && { email: co.email }),
       ...(L(co, 'address') && { address: { '@type': 'PostalAddress', streetAddress: L(co, 'address'), addressCountry: 'EG' } }), ...(so.length && { sameAs: so }) });
