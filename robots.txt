@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lolo651.github.io/2mcollection/sitemap.xml
